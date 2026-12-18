@@ -1,0 +1,23 @@
+Leaf Me Alone - the garden game
+Qianyu Tang & Alice Hu, SCI6492 Quantitative Aesthetics
+
+The game is the folder clay-plant-garden. Keep every file inside it where it is.
+
+How to run
+  Windows: open clay-plant-garden and double-click run_garden.bat.
+  Mac: open clay-plant-garden and double-click run_garden_mac.command
+       (if macOS blocks it: right-click > Open, once).
+  The browser opens http://localhost:8768/clay_plant_garden.html
+  Keep the server window open while playing; close it to stop.
+
+Needs
+  Python 3, Chrome or Edge, and an internet connection (the hand tracking loads from the web).
+  A webcam for the shaping part. The camera only works through the localhost address above,
+  so do not open the .html file by double-clicking it.
+
+Controls
+  W/S walk, A/D turn, drag to look.
+  Point at a plant to see the judges' scores; click it to open the judges' page.
+  At the well, turn on the camera: pinch and pull to shape, open palm to smooth,
+  show your fist to keep the change and grow the plant, then plant it in the garden.
+  The mouse works too.

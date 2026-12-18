@@ -1,0 +1,214 @@
+@font-face{font-family:'JejuHallasan';font-style:normal;font-weight:400;font-display:swap;
+ src:url(font/jeju-hallasan-400.woff2) format('woff2')}
+/* ---- four regional judges + the nearest-plant model ---- */
+#jurylayer{position:fixed;inset:0;pointer-events:none;z-index:40;font-family:var(--body)}
+#jurylayer>*{pointer-events:auto}
+.stage.jpick,#ov.jpick{cursor:zoom-in}
+
+/* ---------- the click tag ---------- */
+.jtag{position:absolute;width:calc(var(--u)*348);background:var(--paper2);border:calc(var(--u)*1.6) solid var(--ink);
+ border-radius:calc(var(--u)*14);box-shadow:calc(var(--u)*6) calc(var(--u)*6) 0 rgba(91,63,40,.18);
+ padding:calc(var(--u)*13) calc(var(--u)*14) calc(var(--u)*12);transform-origin:top left;
+ opacity:0;transform:scale(.96);transition:opacity .16s,transform .16s cubic-bezier(.2,1.2,.3,1)}
+.jtag.on{opacity:1;transform:scale(1)}
+.jtag h4{margin:0 0 calc(var(--u)*9);font:800 calc(var(--u)*14)/1.15 var(--head);color:var(--slate);
+ letter-spacing:.01em;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*8)}
+.jtag h4 em{font:700 calc(var(--u)*10)/1 var(--head);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8A7055;flex:none}
+.jtabs{display:flex;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*10)}
+.jtabs button{flex:1;border:calc(var(--u)*1.4) solid var(--ink);background:transparent;color:var(--ink);
+ border-radius:calc(var(--u)*7);padding:calc(var(--u)*5) 0;cursor:pointer;
+ font:700 calc(var(--u)*10.5)/1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+.jtabs button.on{background:var(--slate);color:var(--paper2);border-color:var(--slate)}
+.jrow{display:flex;align-items:center;gap:calc(var(--u)*8);margin:calc(var(--u)*6) 0}
+.jrow b{flex:none;width:calc(var(--u)*78);font:600 calc(var(--u)*11)/1.2 var(--body);color:var(--ink)}
+.jbar{position:relative;flex:1;height:calc(var(--u)*13);border:calc(var(--u)*1.2) solid var(--ink);
+ border-radius:calc(var(--u)*7);background:#E9DFC6;overflow:hidden}
+.jbar i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:calc(var(--u)*7) 0 0 calc(var(--u)*7);
+ transition:width .35s cubic-bezier(.2,.9,.3,1),background .2s}
+.jbar u{position:absolute;left:50%;top:0;bottom:0;width:calc(var(--u)*1.2);background:rgba(59,42,30,.38)}
+.jrow s{flex:none;width:calc(var(--u)*34);text-align:right;text-decoration:none;
+ font:700 calc(var(--u)*10.5)/1 var(--head);color:#6B543F;font-variant-numeric:tabular-nums}
+.jscale{display:flex;justify-content:space-between;margin:calc(var(--u)*3) 0 calc(var(--u)*9) calc(var(--u)*86);
+ font:600 calc(var(--u)*8.5)/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#9A8468}
+.jfoot{display:flex;align-items:center;gap:calc(var(--u)*8);border-top:calc(var(--u)*1.2) dashed rgba(59,42,30,.3);
+ padding-top:calc(var(--u)*10)}
+.jspread{flex:1;min-width:0;font:600 calc(var(--u)*9.5)/1.3 var(--body);color:#6B543F}
+.jspread span{display:block;font:800 calc(var(--u)*10)/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--rose)}
+.jico{flex:none;width:calc(var(--u)*30);height:calc(var(--u)*30);border-radius:50%;cursor:pointer;
+ border:calc(var(--u)*1.4) solid var(--ink);background:var(--sky);display:grid;place-items:center;padding:0}
+.jico svg{width:calc(var(--u)*16);height:calc(var(--u)*16)}
+.jico:hover{background:var(--mint)}
+.jenter{flex:none;border:calc(var(--u)*1.4) solid var(--slate);background:var(--slate);color:var(--paper2);
+ border-radius:calc(var(--u)*8);padding:calc(var(--u)*7) calc(var(--u)*13);cursor:pointer;
+ font:800 calc(var(--u)*10.5)/1 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.jenter:hover{background:var(--slate2)}
+
+/* ---------- the detail page: a spread of notes, the judges, and the book ---------- */
+.jdeep{position:fixed;inset:0;background:var(--paper);z-index:60;display:none;overflow:hidden;font-family:var(--body)}
+.jdeep.on{display:flex;align-items:stretch;animation:jin .32s ease both}
+@keyframes jin{from{opacity:0}to{opacity:1}}
+.jclose{position:absolute;right:calc(var(--u)*20);top:calc(var(--u)*18);z-index:9;
+ border:calc(var(--u)*1.4) solid var(--ink);background:var(--paper2);border-radius:calc(var(--u)*8);
+ padding:calc(var(--u)*6) calc(var(--u)*13);cursor:pointer;font:800 calc(var(--u)*10)/1 var(--head);
+ letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.jstage{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
+ container-type:inline-size}
+/* the sheet the four judges are laid out on: a fixed 1180x1484 field, scaled to fit,
+   so the arrangement matches the drawn plan at any window shape */
+.jcanvas{position:relative;aspect-ratio:1180/1484;height:100%;width:auto;max-width:100%}
+.jchars,.jnotes{position:absolute;inset:0}
+.jchar{position:absolute;border:0;background:none;padding:0;cursor:pointer;z-index:2}
+.jchar img{width:100%;display:block;filter:drop-shadow(calc(var(--u)*3) calc(var(--u)*4) 0 rgba(91,63,40,.16))}
+.jchar:not(.on){opacity:.9}
+.jchar:not(.on):hover{opacity:1;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*4) rgba(91,63,40,.25))}
+
+/* the paper notes: everything inside is sized from the note's own width */
+.jnote{position:absolute;transition:opacity .34s ease;width:27%;aspect-ratio:1212/822;cursor:pointer;z-index:1;container-type:inline-size;
+ background:url(paper/note.png) center/100% 100% no-repeat;
+ transition:filter .3s ease;filter:drop-shadow(.4cqw .6cqw rgba(91,63,40,.1))}
+.jnote:hover{filter:drop-shadow(.9cqw 1.1cqw rgba(91,63,40,.2))}
+.jnote.on{filter:drop-shadow(1.2cqw 1.4cqw rgba(91,63,40,.24));z-index:3}
+.jnote.on b{color:var(--slate2)}
+.jnin{padding:8cqw 7cqw 0 10cqw;box-sizing:border-box}
+.jnote b{display:block;margin-bottom:4cqw;color:var(--slate);font:400 9cqw/1 'JejuHallasan','Jeju Hallasan',var(--head)}
+.jnote .jbrow{display:flex;align-items:center;gap:3cqw;margin:3.5cqw 0}
+.jnote .jbar2{position:relative;display:block;flex:1;height:3.6cqw;border-radius:2cqw;
+ background:rgba(230,220,196,.75);box-shadow:inset 0 0 0 .22cqw rgba(59,42,30,.3);overflow:hidden}
+.jnote .jbar2 i{position:absolute;left:0;top:0;bottom:0;background:#8A6A4A;border-radius:1.6cqw;
+ transition:width .45s cubic-bezier(.2,.9,.3,1),background .25s ease}
+.jnote .jbrow.on .jbar2 i{background:var(--slate2)}
+.jnote .jbrow em{flex:none;width:18cqw;font:400 4.2cqw/1 ui-monospace,'Courier New',monospace;
+ font-style:normal;color:#9A8468;transition:color .25s ease}
+.jnote .jbrow.on em{color:var(--slate);font-weight:700}
+
+.jbub{position:absolute;width:40%;container-type:inline-size;display:block;z-index:4;
+ background:center/100% 100% no-repeat;pointer-events:none;
+ opacity:0;transform:scale(.94);transition:opacity .3s ease,transform .3s ease}
+.jbub.on{opacity:1;transform:none}
+/* the drawn balloon sits differently inside each of the four files, and the tail
+   takes room on one side: the text is centred in the balloon, not in the file */
+.jbub span{display:flex;height:100%;box-sizing:border-box;
+ align-items:center;justify-content:center;text-align:center;
+ padding:12% 11% 10% 11%;
+ font:400 8cqw/1.4 'JejuHallasan','Jeju Hallasan',ui-monospace,monospace;color:#3B2A1E}
+.jbub[data-t=tl] span{padding:12% 11% 10% 11%}
+.jbub[data-t=tr] span{padding:21% 11% 10% 11%}
+.jbub[data-t=bl] span,.jbub[data-t=br] span{padding:11% 11% 17% 11%}
+.jfoot2{position:absolute;left:2%;bottom:calc(var(--u)*10);z-index:4}
+.jbook .jspreadtxt{position:absolute;left:12%;bottom:2.5%;width:66%;margin:0;
+ font:600 1.8cqw/1.3 var(--body);color:#8A7055}
+.jspreadtxt em{font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--slate)}
+.jnearbtn{flex:none;display:flex;align-items:center;gap:calc(var(--u)*7);cursor:pointer;
+ border:calc(var(--u)*1.4) solid var(--ink);background:var(--sky);border-radius:calc(var(--u)*10);
+ padding:calc(var(--u)*7) calc(var(--u)*13)}
+.jnearbtn svg{width:calc(var(--u)*15);height:calc(var(--u)*15)}
+.jnearbtn em{font:800 calc(var(--u)*9.5)/1 var(--head);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.jnearbtn:hover{background:var(--mint)}
+
+/* the book: one page of the spread, whole, with its corner showing */
+.jbook{position:relative;flex:none;height:100%;width:47%;container-type:inline-size;
+ background:url(paper/book.png) left top/auto 170% no-repeat}
+.jbook h2{position:absolute;left:12%;top:10%;margin:0;max-width:62%;
+ font:400 6.2cqw/1.15 'JejuHallasan','Jeju Hallasan',var(--head);color:var(--slate)}
+.jbook .jd-sub{position:absolute;left:12%;top:17.5%;margin:0;max-width:62%;
+ font:600 2.1cqw/1.3 var(--body);color:#8A7055}
+.jmodel{position:absolute;left:12%;top:23%;width:66%;height:54%}
+.jmodel canvas{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;
+ display:block;transition:opacity .25s ease;image-rendering:auto}
+.jtabs2{position:absolute;right:1.5%;top:13%;display:flex;flex-direction:column;gap:2.4cqw;z-index:3}
+.jtab{position:relative;border:0;background:none;cursor:pointer;width:21cqw;height:11.4cqw;
+ display:grid;place-items:center;padding:0;transform:rotate(var(--r,-2deg));transition:transform .28s ease}
+.jtab::before{content:'';position:absolute;inset:0;background:url(paper/tab.png) center/100% 100% no-repeat;
+ transition:filter .3s ease}
+.jtab.on::before{filter:brightness(.52) saturate(1.7) contrast(1.08)}
+.jtab span{position:relative;z-index:1;font:400 3.7cqw/1 'JejuHallasan','Jeju Hallasan',var(--head);color:#4a3722;transition:color .28s ease}
+.jtab:nth-child(2){--r:1.6deg}.jtab:nth-child(3){--r:-1.2deg}
+.jtab:hover{transform:rotate(var(--r,-2deg)) translateX(-.8cqw)}
+.jtab.on span{color:#FDF6E6}
+.jzones{position:absolute;left:12%;bottom:11%;width:66%;display:flex;gap:1.4cqw}
+.jz{flex:1;border:.22cqw solid var(--ink);border-radius:1.6cqw;padding:1.3cqw 1.8cqw;
+ background:var(--paper2);font:600 2cqw/1.2 var(--body);color:#6B543F;
+ display:flex;justify-content:space-between;align-items:baseline;gap:1cqw;
+ transition:background .25s ease,border-color .25s ease}
+.jz b{font:800 2.2cqw/1 var(--head);font-variant-numeric:tabular-nums}
+.jz i{font-style:normal;opacity:.6;font-size:.8em}
+.jz.pos{background:#F2DED6;border-color:#9B3426}.jz.pos b{color:#9B3426}
+.jz.neg{background:#DCE2E8;border-color:#3E5672}.jz.neg b{color:#3E5672}
+.jz.nil b{color:#9A8468;font:700 1.8cqw/1 var(--head);text-transform:uppercase;letter-spacing:.08em}
+.jbook .jkey{position:absolute;left:12%;bottom:6.5%;width:66%;display:flex;gap:2.4cqw;
+ font:600 1.8cqw/1.2 var(--body);color:#6B543F}
+.jbook .jkey i{display:inline-block;width:3.4cqw;height:1.5cqw;border-radius:1cqw;
+ border:.18cqw solid rgba(59,42,30,.5);vertical-align:-1px;margin-right:1cqw}
+/* ---------- the fifth model ---------- */
+.jnear{position:absolute;inset:0;background:var(--paper);z-index:70;display:none;
+ padding:calc(var(--u)*32) calc(var(--u)*40);overflow:auto;font-family:var(--body)}
+.jnear.on{display:block;animation:jin .3s ease both}
+.jnear h2{margin:0 0 calc(var(--u)*4);font:900 calc(var(--u)*30)/1 var(--head);color:var(--slate);text-transform:uppercase}
+.jnear>p{margin:0 0 calc(var(--u)*18);max-width:calc(var(--u)*640);font:600 calc(var(--u)*12)/1.5 var(--body);color:#6B543F}
+.jnlist{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*14);max-width:calc(var(--u)*1040)}
+.jn{background:var(--paper2);border:calc(var(--u)*1.6) solid var(--ink);border-radius:calc(var(--u)*14);
+ padding:calc(var(--u)*14);box-shadow:calc(var(--u)*5) calc(var(--u)*5) 0 rgba(91,63,40,.13)}
+.jn h3{margin:0;font:800 calc(var(--u)*15)/1.2 var(--head);color:var(--slate);font-style:italic}
+.jn h3+em{display:block;margin:calc(var(--u)*3) 0 calc(var(--u)*9);font:600 calc(var(--u)*10)/1 var(--body);
+ font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#9A8468}
+.jn ul{margin:0;padding:0;list-style:none}
+.jn li{display:flex;gap:calc(var(--u)*8);padding:calc(var(--u)*5) 0;border-top:calc(var(--u)*1) dashed rgba(59,42,30,.25);
+ font:600 calc(var(--u)*11)/1.3 var(--body)}
+.jn li b{flex:none;width:calc(var(--u)*92);color:#6B543F}
+.jn li span{color:var(--ink)}
+.jdist{margin-top:calc(var(--u)*10);font:700 calc(var(--u)*9.5)/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:#9A8468}
+
+.jnhead{display:flex;gap:calc(var(--u)*14);align-items:center;flex-wrap:wrap;margin-bottom:calc(var(--u)*16)}
+.jtally{background:var(--sky);border:calc(var(--u)*1.6) solid var(--ink);border-radius:calc(var(--u)*12);
+ padding:calc(var(--u)*10) calc(var(--u)*16);font:600 calc(var(--u)*11.5)/1.45 var(--body);color:#5c4733}
+.jtally b{font:800 calc(var(--u)*11.5)/1 var(--head);color:var(--slate)}
+.jmine{font:600 calc(var(--u)*11)/1.45 var(--body);color:#6B543F}
+.jmine b{font:800 calc(var(--u)*10)/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--slate);display:block;margin-bottom:calc(var(--u)*3)}
+.jn .jtr{margin:calc(var(--u)*2) 0 calc(var(--u)*8);font:600 calc(var(--u)*10)/1.4 var(--body);color:#8A7055}
+
+.jz{flex:1;border:calc(var(--u)*1.3) solid var(--ink);border-radius:calc(var(--u)*9);padding:calc(var(--u)*6) calc(var(--u)*9);
+ background:var(--paper2);font:600 calc(var(--u)*10)/1.2 var(--body);color:#6B543F;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*6)}
+.jz b{font:800 calc(var(--u)*11)/1 var(--head);font-variant-numeric:tabular-nums}
+.jz.pos{background:#F2DED6;border-color:#9B3426}.jz.pos b{color:#9B3426}
+.jz.neg{background:#DCE2E8;border-color:#3E5672}.jz.neg b{color:#3E5672}
+.jz.nil b{color:#9A8468;font:700 calc(var(--u)*9)/1 var(--head);text-transform:uppercase;letter-spacing:.08em}
+.jtabs button{transition:background .22s ease,color .22s ease,border-color .22s ease}
+.jbar{transition:opacity .2s ease}
+
+
+.jnote.off{opacity:0;pointer-events:none}
+.jzask{flex:1;justify-content:center;font-style:italic}
+.jdeep.nosel .jchar{opacity:1}
+.jdeep.nosel .jchar:hover{transform:translateY(-1%)}
+.jchar{transition:transform .25s ease}
+.jbub.pop{animation:jpop .4s cubic-bezier(.2,1.3,.35,1)}
+@keyframes jpop{0%{transform:scale(.9)}60%{transform:scale(1.03)}100%{transform:none}}
+
+/* the tag on hover in the garden: only the name, the magnifier and Enter; the scores are held up by the judges */
+.jtag.mini .jtabs,.jtag.mini .jt-rows,.jtag.mini .jscale,.jtag.mini .jspread{display:none}
+.jtag.mini{width:auto;min-width:0;padding:calc(var(--u)*10) calc(var(--u)*14)}
+.jtag.mini h4{margin:0 0 calc(var(--u)*8)}
+.jtag.mini .jfoot{margin:0;gap:calc(var(--u)*8);justify-content:flex-end}
+
+/* the fifth model's link to the root and fruit spaces: the nearest real plant we have a photograph of */
+.jspace{position:absolute;right:calc(var(--u)*36);top:calc(var(--u)*96);width:calc(var(--u)*300);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+.jspace h3{margin:0;font:800 calc(var(--u)*13)/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--slate)}
+.jsc{background:var(--paper2);border:calc(var(--u)*1.4) solid var(--ink);padding:calc(var(--u)*10);box-shadow:calc(var(--u)*4) calc(var(--u)*4) 0 rgba(91,63,40,.15)}
+.jsc h4{margin:0 0 calc(var(--u)*7);font:800 calc(var(--u)*10)/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:#8A7055}
+.jsc img{display:block;width:100%;height:calc(var(--u)*150);object-fit:cover;border:calc(var(--u)*1) solid rgba(59,42,30,.4);margin-bottom:calc(var(--u)*8)}
+.jsc b{display:block;font:800 calc(var(--u)*16)/1.1 var(--head);color:var(--slate);text-transform:capitalize}
+.jsc em{display:block;font:italic 600 calc(var(--u)*11)/1.35 var(--body);color:#6B543F;margin:calc(var(--u)*3) 0}
+.jsc .jsuse{display:inline-block;font:700 calc(var(--u)*10)/1 var(--body);background:var(--mint);padding:calc(var(--u)*3) calc(var(--u)*7);border-radius:calc(var(--u)*9);margin:calc(var(--u)*3) 0}
+.jsc .json{display:block;font:600 calc(var(--u)*10.5)/1.4 var(--body);color:var(--ink);margin-top:calc(var(--u)*4)}
+.jsc small{display:block;font:500 calc(var(--u)*8.5)/1.3 var(--body);color:#8A7A68;margin-top:calc(var(--u)*5)}
+.jsc .jsnone{font:600 calc(var(--u)*11)/1.4 var(--body);color:#6B543F;margin:0}
+.jnlist{max-width:calc(var(--u)*1010)}
+
+/* the fifth model: the trait spaces fill the left of the page */
+.jnear>h2,.jnear>p,.jnear>.jnhead,.jnear>.jnlist{display:none}
+.jsview{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*24);bottom:calc(var(--u)*24);right:calc(var(--u)*366);background:#08090b;border-radius:calc(var(--u)*10);overflow:hidden;box-shadow:0 calc(var(--u)*6) calc(var(--u)*20) rgba(40,28,18,.25)}
+.jsview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#08090b}.jsview iframe.on{display:block}
+.jsvtabs{position:absolute;right:calc(var(--u)*16);top:calc(var(--u)*16);z-index:2;display:flex;gap:2px;background:#14171bf0;border-radius:999px;padding:3px}
+.jsvtabs button{border:0;background:none;color:#9b9d9f;font:500 calc(var(--u)*12)/1 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;padding:calc(var(--u)*9) calc(var(--u)*15);border-radius:999px;cursor:pointer}
+.jsvtabs button.on{background:#2a2e34;color:#eceae4}.jsvtabs button:hover{color:#eceae4}
+.jspace .jsc{cursor:pointer;transition:transform .2s}.jspace .jsc:hover{transform:translateY(calc(var(--u)*-2))}
