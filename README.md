@@ -7,9 +7,11 @@ Does a plant's shape tell you what it is for? We measured leaves, roots and frui
 against three uses — eaten, used as medicine, known to be poisonous — and built a
 garden where four regional readers argue over plants you sculpt yourself.
 
-> **Never eat or use a plant because of it.** The readings come from statistical
-> models fitted to trait databases, and the scores a sculpted plant receives are
-> invented. Do not eat or treat anything on the basis of these pages.
+> **Never eat or use a plant because of it.** Every reading comes from a statistical
+> model fitted to trait databases, with weak to moderate evidence (leave-genus-out
+> cross-validated AUC 0.62 to 0.77). A score says how often local plants of that shape
+> carry that use, not what any real plant does. Do not eat or treat anything on the
+> basis of these pages.
 
 ## What is here
 
@@ -21,6 +23,7 @@ garden where four regional readers argue over plants you sculpt yourself.
 | `01_Presentation/` | The final presentation (PDF) |
 | `02_Demo_Video/` | A recorded walkthrough |
 | `supabase/schema.sql` | The one table the shared garden needs |
+| `03_Game/clay-plant-garden/jury/judges.js` | The four fitted judges and the 154-species table |
 
 Everything runs as plain static files. Opening `index.html` from disk works too,
 except for the shared garden, which needs the page to be served over http(s).
@@ -81,9 +84,13 @@ The **service_role** key is a password: never put it in this repository or in an
 - A plant is saved the moment it is planted: the three outlines a visitor sculpted
   (leaf, fruit, root), the form, density and colour settings, where it stands, the
   nickname they chose, and the reading the four judges gave it.
-- The judges' scores for a sculpted plant are invented, seeded from the plant itself.
-  Saving the reading alongside the plant is what makes every visitor see the same
-  judgement of it rather than a new one each time.
+- That reading is real. The page measures the four traits the fitted judges take —
+  habit (plant form plus root type), leaf class, fruit size and fruit colour — from
+  the plant as sculpted, and runs the models in `jury/judges.js`, which are the
+  judge files from the model build, unchanged. The same code reproduces all 828
+  stored readings of the 69 library plants exactly. Evidence is weak to moderate:
+  leave-genus-out CV AUC 0.62 to 0.77, so a score says how often local plants of
+  that shape carry that use, not what this plant does.
 - When the garden opens, the most recent plants (`show`, 24 by default) are grown
   back and placed in free plots.
 - Nicknames are capped at 20 characters, stripped of markup, and only ever written

@@ -305,11 +305,20 @@ async function growOne(i){const rs=i*7.3,sv={P,RB,fc:fruitColor.clone(),form:pla
   const pl=buildPlant();
   // muted, like the manuscript: soften every material a little
   pl.traverse(o=>{if(o.material&&o.material.color&&!o.material.userData.muted){o.material.color.multiply(new T.Color(.86,.87,.78));o.material.userData.muted=true}});
-  pl.userData.leafProto=leaf;return pl}
+  pl.userData.leafProto=leaf;
+  // what this plant's own build read, kept raw so the judges can score it for real
+  // rather than borrow another plant's reading (96_real_scores.js turns it into traits)
+  try{pl.userData.rawTraits={form:plantForm,rootK:rr.k,leafK:lr.k,fsz,hue:h,sat:s};
+   let wid=0,area=0;RB.forEach(b=>{const step=b.p.length>1?brLen(b)/(b.p.length-1):0;
+    b.p.forEach((q,i)=>{const r=Math.max(3,rad(b,i));if(r>wid)wid=r;area+=r*2*step})});
+   pl.userData.root_evidence={segments:RB.length,widest:+(wid*2/W).toFixed(3),fill:+(area/(W*H)).toFixed(3)}}
+  catch(e){}
+  return pl}
  finally{window.__growing--;dirty=true;P=sv.P;RB=sv.RB;fruitColor.copy(sv.fc);plantForm=sv.form;dens=sv.dens;fsz=sv.fsz;delete parts.leaf;delete parts.fruit;delete parts.root}}
 window.__wellPlantsDone=(async()=>{const n=9;for(let i=0;i<n;i++){let pl;try{pl=await growOne(i)}catch(e){console.warn('garden plant',e);continue}
  const inner=pl.children[0],k=plantForm,form=[1,2,4,2,1,4,2,1,4][i%9],sc=form===1?.42:form===2?.36:.5;
- const holder=new T.Group();holder.add(pl);pl.rotation.x=0;pl.scale.setScalar(sc);pl.position.set(0,-inner.position.y*sc+.02,0);
+ const holder=new T.Group();holder.add(pl);pl.rotation.x=0;
+ holder.userData.rawTraits=pl.userData.rawTraits;holder.userData.root_evidence=pl.userData.root_evidence;   // the judges read the holderpl.scale.setScalar(sc);pl.position.set(0,-inner.position.y*sc+.02,0);
  const bb=new T.Box3().setFromObject(holder),half=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
  const a=i/n*6.283+.35,r=WO+.08+half*.85;holder.position.set(Math.cos(a)*r,0,Math.sin(a)*r);holder.rotation.y=Math.random()*6.283;
  SP.add(holder);blob(holder.position.x,holder.position.z,half*1.6,half*1.6);WPL.push({o:holder,ph:Math.random()*6.28,ry:holder.rotation.y});
