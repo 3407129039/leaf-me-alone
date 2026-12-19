@@ -309,11 +309,19 @@ function makeBook(holder){const cv=document.createElement('canvas');cv.className
  // lifts it towards the paper, lights it softly, adds pigment grain and a darker wet edge. The judge's reading is
  // tinted per pixel: below the ground is root, green is leaf, other bright colour is fruit or flower; dark brown stems stay as drawn.
  const TU={tR:{value:new T.Vector4(0,0,0,0)},tL:{value:new T.Vector4(0,0,0,0)},tF:{value:new T.Vector4(0,0,0,0)},tM:{value:new T.Vector3()}};
+ // The leaves of a plant are drawn as one instanced batch. three.js hands the per-leaf
+ // transform in as instanceMatrix and this shader has to apply it; without it every leaf
+ // of the batch lands on the origin, and the plant shows one big leaf through its middle.
  const WV=`uniform mat4 toP;varying vec2 vUv;varying vec3 vN,vV;varying float vY;
   #ifdef USE_COLOR
   varying vec3 vC;
   #endif
-  void main(){vUv=uv;vY=(toP*vec4(position,1.)).y;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;
+  void main(){vUv=uv;
+  vec3 pos=position,nrm=normal;
+  #ifdef USE_INSTANCING
+  pos=(instanceMatrix*vec4(position,1.)).xyz;nrm=mat3(instanceMatrix)*normal;
+  #endif
+  vY=(toP*vec4(pos,1.)).y;vN=normalize(normalMatrix*nrm);vec4 mv=modelViewMatrix*vec4(pos,1.);vV=-mv.xyz;
   #ifdef USE_COLOR
   vC=color;
   #endif
@@ -358,8 +366,10 @@ function makeBook(holder){const cv=document.createElement('canvas');cv.className
   model.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const toP=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bx=o.geometry.boundingBox.clone().applyMatrix4(toP);H=Math.max(H,bx.max.y);meshes.push([o,toP,bx])});
   // a plant grown here carries one big copy of its leaf standing through the ground, hidden in the garden by the earth: leave it out
-  const grown=/^(mine|well)_/.test(k);
-  for(const[o,toP,bx]of meshes){if(grown&&o.material.side===T.DoubleSide&&bx.min.y<-.1*H&&bx.max.y>.1*H){o.parent.remove(o);continue}o.material=wash(o,toP,H)}
+  const grown=/^(mine|well|cloud)_/.test(k)||((window.JURY||{})[k]||{}).book==='garden';   // cloud_: a plant another visitor grew, read back from the shared garden
+  // an instanced batch is every leaf of the plant, and its geometry box is one leaf sitting on
+  // the origin, so it always looks like it stands through the ground: leave the batch alone
+  for(const[o,toP,bx]of meshes){if(grown&&!o.isInstancedMesh&&o.material.side===T.DoubleSide&&bx.min.y<-.1*H&&bx.max.y>.1*H){o.parent.remove(o);continue}o.material=wash(o,toP,H)}
   const bb=new T.Box3().setFromObject(model),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3()),sc=2.35/Math.max(sz.y,sz.x*1.1,sz.z*1.1);
   model.position.set(-c.x,-c.y,-c.z);const wrap=new T.Group();wrap.add(model);wrap.scale.setScalar(sc);piv.add(wrap);model=wrap;zoom=1;place();return true}
  // the same colours as the drawn pages: red pushes towards, blue away, grey ignored
