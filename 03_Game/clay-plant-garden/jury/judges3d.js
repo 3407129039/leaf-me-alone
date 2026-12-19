@@ -472,7 +472,11 @@ const views=new Map();   // button -> view
 let started=false,raf=0,last=0;
 function deepEl(){return document.querySelector('#jurylayer .jdeep')}
 function mountAll(){const btns=document.querySelectorAll('#jurylayer .jdeep .jchar');
- if(LOW){btns.forEach(b=>{b.__j3d='failed';b.classList.add('no3d')});return}
+ // On a touch screen the book shows each 3D figure as a still picture of itself, rendered from the same model
+ // (jury/judges3d/still_*.webp), so the phone sees the same four judges as the desktop without one more WebGL canvas.
+ if(LOW){btns.forEach(b=>{if(b.__j3d)return;b.__j3d='still';const r=b.dataset.r;if(!FIG[r]){b.classList.add('no3d');return}
+  const im=new Image();im.className='jstill';im.alt='';im.decoding='async';im.src=BASE+'still_'+r+'.webp';
+  im.onload=()=>b.classList.add('still');im.onerror=()=>{im.remove();b.classList.add('no3d')};b.appendChild(im)});return}
  btns.forEach(b=>{if(b.__j3d)return;const k=FIG[b.dataset.r];if(!k)return;b.__j3d='loading';
   loadMesh(k).then(()=>{const cv=document.createElement('canvas');cv.className='j3d';b.appendChild(cv);
    try{const v=makeJudge(cv,k);views.set(b,v);b.__j3d=v;v.active(b.classList.contains('on'));
@@ -513,6 +517,8 @@ const st=document.createElement('style');st.textContent=
  +'filter:drop-shadow(calc(var(--u)*3) calc(var(--u)*4) 0 rgba(91,63,40,.16))}'
  +'.jchar img{visibility:hidden}.jchar.no3d img{visibility:visible}.jchar.has3d canvas.j3d{animation:jfade .35s ease-out}@keyframes jfade{from{opacity:0}to{opacity:1}}'
  +'.jchar.has3d canvas.j3d{visibility:visible}'
+ +'.jchar img.jstill{position:absolute;left:-30%;top:-20%;width:160%;height:150%;max-width:none;pointer-events:none;visibility:hidden;transform-origin:50% 75%;transition:scale .35s;'
+ +'filter:drop-shadow(calc(var(--u)*3) calc(var(--u)*4) 0 rgba(91,63,40,.16))}.jchar.still img.jstill{visibility:visible;animation:jfade .35s ease-out}'
  // hovered: a little larger, a warm glow behind; the same glow on its note and its words
  +'.jchar{isolation:isolate}.jchar::before{content:"";position:absolute;left:-18%;top:-14%;width:136%;height:128%;border-radius:50%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;'
  +'background:radial-gradient(closest-side,rgba(255,238,196,.95),rgba(255,232,180,.45) 55%,rgba(255,232,180,0))}'
