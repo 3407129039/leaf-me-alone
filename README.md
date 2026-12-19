@@ -58,14 +58,17 @@ and grows back for everyone.
 1. Make a free project at [supabase.com](https://supabase.com) (the free tier is
    plenty: a plant is about 7 KB).
 2. **SQL Editor → New query**, paste all of `supabase/schema.sql`, **Run**.
-3. **Project Settings → Data API**, copy the **Project URL** and the
-   **anon / public** key.
+3. Copy two values: the **API URL** from **Project Settings → Integrations →
+   Data API**, and the **publishable key** (it begins `sb_publishable_`) from
+   **Project Settings → API Keys**. On an older project the legacy **anon** key,
+   beginning `eyJ`, works just as well — both act as the `anon` role, which is
+   what the policies in `schema.sql` are written for.
 4. Put both into `03_Game/clay-plant-garden/garden/config.js`:
 
    ```js
    window.GARDEN_CLOUD = {
      url: 'https://abcdefghijkl.supabase.co',
-     key: 'eyJhbGciOi...',     // the anon / public key
+     key: 'sb_publishable_...',   // the publishable key, never a secret one
      show: 24,
      ask_name: true
    };
@@ -73,11 +76,12 @@ and grows back for everyone.
 
 5. Commit and push. Pages rebuilds, and the garden is shared.
 
-**About that key.** The anon key is made to sit in a web page; it is not a password.
+**About that key.** The publishable key is made to sit in a web page; it is not a password.
 What anyone holding it may do is decided entirely by the policies in `schema.sql`,
 which allow exactly two things: add a plant, and read the garden. No visitor can
 change or delete a plant, their own included — you can, from the Supabase dashboard.
-The **service_role** key is a password: never put it in this repository or in any page.
+A **secret** key (`sb_secret_`, or the legacy `service_role`) is a password: never put
+one in this repository or in any page.
 
 ## How the shared garden works
 
