@@ -517,16 +517,16 @@ const st=document.createElement('style');st.textContent=
  +'#gjudges canvas.j3d{position:absolute;left:-30%;top:-20%;width:160%;height:150%;visibility:hidden}#gjudges .gj.has3d canvas.j3d{visibility:visible}'
  // the bubble: glass with a hand-drawn edge that never quite settles
  // the bubble keeps its drawn proportions: a fixed box, the words set where the body is widest
- +'#gjudges .gjbub{position:absolute;left:46%;bottom:calc(100% + .2vh);width:15vh;height:9.6vh;'
- +  'transform:translate(-50%,.9vh) scale(.88);opacity:0;pointer-events:none;'
+ +'#gjudges .gjbub{position:absolute;left:66%;bottom:calc(100% - .6vh);width:15vh;height:9.6vh;'
+ +  'transform:translate(0,.9vh) scale(.88);opacity:0;pointer-events:none;transform-origin:14% 82%;'
  +  'transition:opacity .45s ease,transform .62s cubic-bezier(.22,1.35,.36,1)}'
  +'#gjudges .gjsay[data-sure=low]{opacity:.72}#gjudges .gjsay[data-sure=high]{font-size:2.05vh}'
  +'#gjudges .gjsay{position:absolute;left:57.5%;top:44.9%;transform:translate(-50%,-50%);'
  +  'white-space:nowrap;font:400 1.8vh/1.15 var(--ui);font-style:normal;color:#3B2A1E;letter-spacing:.01em}'
- +'#gjudges.cards .gjbub{opacity:1;transform:translate(-50%,0) scale(1)}'
+ +'#gjudges.cards .gjbub{opacity:1;transform:translate(0,0) scale(1)}'
  +'#gjudges.cards .gjbub.pop{animation:gjrise .62s cubic-bezier(.22,1.35,.36,1) both,gjbob 5.2s ease-in-out .62s infinite}'
- +'@keyframes gjrise{from{opacity:0;transform:translate(-50%,1.3vh) scale(.84)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
- +'@keyframes gjbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.45vh)}}'
+ +'@keyframes gjrise{from{opacity:0;transform:translate(0,1.3vh) scale(.8)}to{opacity:1;transform:translate(0,0) scale(1)}}'
+ +'@keyframes gjbob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-.45vh)}}'
  // the skin is one drawn path: puffed lobes all round and a tail that runs off the lower left
  +'#gjudges .gjskin{position:absolute;inset:0;z-index:-1;overflow:visible;filter:url(#inkwobble)}'
  +'';
