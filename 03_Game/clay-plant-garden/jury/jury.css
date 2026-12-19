@@ -47,9 +47,9 @@
 .jdeep{position:fixed;inset:0;background:var(--paper);z-index:60;display:none;overflow:hidden;font-family:var(--body)}
 .jdeep.on{display:flex;align-items:stretch;animation:jin .32s ease both}
 /* the bottom of the stack: a wooden table with a linen cloth over it, out of focus */
-.jtable{position:absolute;inset:0;z-index:0;pointer-events:none;
+.jtable{position:absolute;inset:calc(var(--u)*-8);z-index:0;pointer-events:none;   /* a hair of bleed, so the blur has no soft edge; otherwise the smallest size that still covers */
  background:url(paper/table.jpg) left top/cover no-repeat;
- filter:blur(3px) saturate(.9) brightness(1) contrast(1.06);transform:scale(1.08)}
+ filter:blur(3px) saturate(.9) brightness(1) contrast(1.06)}
 /* its own layer, so the table can be tuned without touching how readable the page is */
 .jwash{position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(239,230,210,.16)}
 .jdeep>.jstage,.jdeep>.jbook{z-index:1}
