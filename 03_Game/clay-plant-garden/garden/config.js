@@ -17,8 +17,8 @@
  * grows are kept in their own browser only.
  */
 window.GARDEN_CLOUD = {
-  url: '',
-  key: '',
+  url: 'https://fyxljfypvvgnhkhiarur.supabase.co/rest/v1/',
+  key: 'sb_publishable_WSlh4N5KcdHjSl8QZLBT6A_b5RnCFIZ',
 
   show: 24,      // how many of the most recent plants to grow when the garden opens
   ask_name: true // ask a visitor for a name the first time they plant
