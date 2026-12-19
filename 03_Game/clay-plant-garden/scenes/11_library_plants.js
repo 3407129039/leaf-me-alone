@@ -10,7 +10,9 @@ const LAYOUT={"plants":[{"n":"p016_plant1","x":-18.817,"z":-5.578,"h":0.37,"ry":
 (async()=>{try{await window.__wellPlantsDone}catch(e){}
  const API=window.__gardenAPI;if(!API)return;const{SP,blob,WPL,PLOTS}=API;
  // the clearings: bare earth kept for the visitors' plants
- for(const[x,z]of LAYOUT.clearings){PLOTS.push({x,z,used:false});blob(x,z,1.3,1.1)}
+ // a clearing already taken by a visitor's plant that grew back before this ran stays taken
+ for(const[x,z]of LAYOUT.clearings){const taken=PLOTS.some(p=>p.used&&Math.hypot(p.x-x,p.z-z)<1.2);PLOTS.push({x,z,used:taken});blob(x,z,1.3,1.1)}
+ window.__plotsReady=true;
  const kinds=[...new Set(LAYOUT.plants.map(p=>p.n))],LIBPOS=window.__LIBPOS=[],loader=new THREE.GLTFLoader();
  const GCB={};window.PLANT_GLB=(k,b64)=>{const cb=GCB[k];if(cb){delete GCB[k];cb(b64)}};
  const load=n=>new Promise(res=>{const sc=document.createElement('script');sc.src=`plants_js/${n}.js`;
