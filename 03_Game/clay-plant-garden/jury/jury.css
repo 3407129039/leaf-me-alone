@@ -48,10 +48,10 @@
 .jdeep.on{display:flex;align-items:stretch;animation:jin .32s ease both}
 /* the bottom of the stack: a wooden table with a linen cloth over it, out of focus */
 .jtable{position:absolute;inset:0;z-index:0;pointer-events:none;
- background:url(paper/table.jpg) center 70%/cover no-repeat;
- filter:blur(6px) saturate(.72) brightness(1.02);transform:scale(1.06)}
+ background:url(paper/table.jpg) left top/cover no-repeat;
+ filter:blur(3px) saturate(.9) brightness(1) contrast(1.06);transform:scale(1.08)}
 /* its own layer, so the table can be tuned without touching how readable the page is */
-.jwash{position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(239,230,210,.34)}
+.jwash{position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(239,230,210,.16)}
 .jdeep>.jstage,.jdeep>.jbook{z-index:1}
 @keyframes jin{from{opacity:0}to{opacity:1}}
 .jclose{position:absolute;right:calc(var(--u)*20);top:calc(var(--u)*18);z-index:9;
