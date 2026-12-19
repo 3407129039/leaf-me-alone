@@ -7,7 +7,7 @@
 // set it in the ground, then watch it root and draw its stem upward in a 2D cross-section of the earth. Every plant made stays in the garden ----------
 const gc=$('growCv'),gx=gc.getContext('2d'),hc=$('handCv'),hx=hc.getContext('2d');
 let GW=1,GH=1,GD=1,soilCv=null;
-function gsize(){GD=Math.min(2,devicePixelRatio||1);GW=innerWidth;GH=innerHeight;for(const c of[gc,hc]){c.width=Math.round(GW*GD);c.height=Math.round(GH*GD)}soilCv=null}
+function gsize(){GD=Math.min((matchMedia('(pointer:coarse)').matches?1.5:2),devicePixelRatio||1);GW=innerWidth;GH=innerHeight;for(const c of[gc,hc]){c.width=Math.round(GW*GD);c.height=Math.round(GH*GD)}soilCv=null}
 gsize();addEventListener('resize',gsize);
 const ssf=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},clamp01=x=>Math.max(0,Math.min(1,x));
 const outBack=x=>{const c=1.6;x=clamp01(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};

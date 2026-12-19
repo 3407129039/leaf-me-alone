@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id),T=window.THREE;
 const stage=$('stage'),ov=$('ov'),sh=$('shadow'),glc=$('gl');let W,H,dpr,g,gs;
 const renderer=new T.WebGLRenderer({canvas:glc,alpha:true,antialias:true});
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-function size(){const r=stage.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;
+function size(){const r=stage.getBoundingClientRect();dpr=matchMedia('(pointer:coarse)').matches?Math.min(1.5,devicePixelRatio||1):(devicePixelRatio||1);   /* a phone's memory first */W=r.width;H=r.height;
  for(const c of[ov,sh]){c.width=W*dpr;c.height=H*dpr}g=ov.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);gs=sh.getContext('2d');gs.setTransform(dpr,0,0,dpr,0,0);
  renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);
  if(camS){camS.right=W;camS.bottom=-H;camS.updateProjectionMatrix()}if(camR){camR.aspect=W/H;camR.updateProjectionMatrix()}if(typeof sizeInk==='function'&&window.__inkReady)sizeInk()}

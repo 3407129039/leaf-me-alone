@@ -243,7 +243,7 @@ const inkMat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:f
   gl_FragColor=vec4(uInk,clamp(ink,0.,1.)*.95);}`});
 const inkScene=new T.Scene(),inkCam=new T.Camera();{const q=new T.Mesh(new T.PlaneGeometry(2,2),inkMat);q.frustumCulled=false;inkScene.add(q)}
 let cw=0,ch=0;
-function size(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+function size(){const r=canvas.getBoundingClientRect(),dpr=Math.min((matchMedia('(pointer:coarse)').matches?1.5:2),window.devicePixelRatio||1);
  // the box is drawn scaled by the page's own FLIP animation; size by layout, not by the transformed rectangle
  const w=Math.max(8,canvas.clientWidth||r.width),h=Math.max(8,canvas.clientHeight||r.height);
  if(Math.abs(w-cw)<1&&Math.abs(h-ch)<1)return;cw=w;ch=h;
@@ -380,7 +380,7 @@ function makeBook(holder){const cv=document.createElement('canvas');cv.className
  let zoom=1;function place(){C.position.set(0,.15/zoom,5.2/zoom);C.lookAt(0,0,0)}
  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();zoom=Math.min(3.2,Math.max(.55,zoom*Math.exp(-e.deltaY*.0015)));place()},{passive:false});
  cv.addEventListener('dblclick',e=>{zoom=1;place();e.stopPropagation()});
- function size(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(8,r.width),H=Math.max(8,r.height);if(Math.abs(W-w)<1&&Math.abs(H-h)<1)return;w=W;h=H;
+ function size(){const r=cv.getBoundingClientRect(),dpr=Math.min((matchMedia('(pointer:coarse)').matches?1.5:2),devicePixelRatio||1),W=Math.max(8,r.width),H=Math.max(8,r.height);if(Math.abs(W-w)<1&&Math.abs(H-h)<1)return;w=W;h=H;
   R.setPixelRatio(dpr);R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();rt.setSize(Math.round(W*dpr),Math.round(H*dpr));ink.uniforms.px.value.set(1/(W*dpr),1/(H*dpr));ink.uniforms.uW.value=1.3*dpr}
  return{dispose(){R.dispose();try{R.forceContextLoss()}catch(e){}cv.remove();holder.classList.remove('jm3d')},show(k,z){const ok=setModel(k);tint(z);cv.style.display=ok?'':'none';holder.classList.toggle('jm3d',ok);return ok},
   frame(dt){if(!model||cv.style.display==='none')return;size();if(!drag){vel*=Math.pow(.05,dt);yaw+=dt*.35+vel*dt}piv.rotation.y=yaw;
@@ -424,10 +424,15 @@ function gardenJudges(){if(GJ.started)return;GJ.started=true;
   box.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();j.jt=.0001;if(j.v)j.v.poke(1.4)})});
  // Each figure is its own WebGL canvas, and a page may keep only about sixteen; the camera's hand and body models take
  // some too. So the figures exist only while they are on screen, and give their canvases back a few seconds after.
- const mk=j=>{if(j.v||j.mk)return;j.mk=1;loadMesh(j.k).then(()=>{j.mk=0;if(!GJ.want||j.v)return;const cv=document.createElement('canvas');cv.className='j3d';j.box.appendChild(cv);
+ // On a touch screen the four in the sky are the stills of the same models: four fewer WebGL canvases, which is what a
+ // phone runs out of first (the page is killed outright when it does). They still hop, lag and squash with the walk.
+ const still=j=>{const im=new Image();im.className='j3d';im.alt='';im.decoding='async';im.src=BASE+'still_'+j.r+'.webp';j.box.appendChild(im);
+  let sq=0;j.v={face(){},mouth(){},poke(a){sq=Math.max(sq,a||0)},frame(dt){sq*=Math.exp(-dt*7);im.style.scale=(1+.05*sq)+' '+(1-.05*sq)},dispose(){im.remove()}};
+  im.onload=()=>j.box.classList.add('has3d')};
+ const mk=j=>{if(j.v||j.mk)return;if(LOW){still(j);return}j.mk=1;loadMesh(j.k).then(()=>{j.mk=0;if(!GJ.want||j.v)return;const cv=document.createElement('canvas');cv.className='j3d';j.box.appendChild(cv);
    try{j.v=makeJudge(cv,j.k);j.v.ready.then(ok=>{if(ok&&j.v)j.box.classList.add('has3d')})}catch(e){console.warn('garden judge',j.k,e);cv.remove();j.v=null}}).catch(()=>{j.mk=0})};
  GJ.release=()=>{GJ.want=false;GJ.list.forEach(kill)};   // called before the book takes a canvas
- const kill=j=>{if(!j.v)return;try{j.v.dispose()}catch(e){}j.v=null;j.box.classList.remove('has3d');const cv=j.box.querySelector('canvas.j3d');if(cv)cv.remove()};
+ const kill=j=>{if(!j.v)return;try{j.v.dispose()}catch(e){}j.v=null;j.box.classList.remove('has3d');const cv=j.box.querySelector('.j3d');if(cv)cv.remove()};
  let last=0,pPos=null,pYaw=null,spd=0,turn=0,hidT=0;
  (function loop(now){requestAnimationFrame(loop);const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
   const A=window.__gardenAPI,b=document.body,dp=deepEl(),show=A&&b.classList.contains('walking')&&!b.classList.contains('planting')&&!(dp&&dp.classList.contains('on'));
@@ -530,7 +535,7 @@ const st=document.createElement('style');st.textContent=
  +'#gjudges{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .9s}#gjudges.on{opacity:1}'
  +'#gjudges .gj{position:absolute;width:13vh;height:16vh;margin-left:-6.5vh;pointer-events:auto;cursor:pointer;transform-origin:50% 100%}'
  +'#gjudges .gj::before{content:"";position:absolute;left:-45%;top:-35%;width:190%;height:170%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,220,.75),rgba(255,240,205,.3) 55%,rgba(255,240,205,0));animation:jglow 3.6s ease-in-out infinite}'
- +'#gjudges canvas.j3d{position:absolute;left:-30%;top:-20%;width:160%;height:150%;visibility:hidden}#gjudges .gj.has3d canvas.j3d{visibility:visible}'
+ +'#gjudges .j3d{position:absolute;left:-30%;top:-20%;width:160%;height:150%;visibility:hidden;transform-origin:50% 80%}#gjudges .gj.has3d .j3d{visibility:visible}'
  // the bubble: glass with a hand-drawn edge that never quite settles
  // the bubble keeps its drawn proportions: a fixed box, the words set where the body is widest
  +'#gjudges .gjbub{position:absolute;left:66%;bottom:calc(100% - .6vh);width:15vh;height:9.6vh;'

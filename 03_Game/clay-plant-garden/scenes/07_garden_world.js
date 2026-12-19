@@ -15,7 +15,7 @@ const PHINTS={cam:{pl_wait:[['pinch','Pinch to take']],pl_walk:[['pinch','Keep i
 const cv=$('world');/* the world canvas is always there */
 // aerial perspective for the lit (three.js) materials: the same curve as fogK below, with the colour drained before it fades into the haze
 T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','fogFactor*=0.85;float airL=dot(gl_FragColor.rgb,vec3(.299,.587,.114));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(airL),fogFactor*.6);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);');
-const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min((matchMedia('(pointer:coarse)').matches?1.5:2),devicePixelRatio||1));   /* phones: 1.5, to stay inside their memory */
 const S=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,500);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const col=h=>new T.Color(h),VG=(x,y,z)=>new T.Vector3(x,y,z);
