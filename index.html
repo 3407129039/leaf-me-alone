@@ -4,102 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leaf Me Alone</title>
-<style>
-@font-face{font-family:'Jeju Hallasan';src:url('03_Game/clay-plant-garden/jury/font/jeju-hallasan-400.woff2') format('woff2');font-weight:400;font-display:swap}
-:root{
-  --paper:#EFE6D2;--paper2:#F6EFE0;--ink:#3B2A1E;--slate:#5B3F28;
-  --teal:#4F7D55;--rose:#9B3426;--line:#3B2A1E;
-  --head:'Jeju Hallasan','Rubik','Arial Black',Arial,sans-serif;
-  --body:'Nunito Sans','Segoe UI',Arial,sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
-  -webkit-font-smoothing:antialiased}
-body{padding:clamp(28px,5vw,72px) clamp(20px,6vw,80px) 80px;max-width:1040px;margin:0 auto}
-header{border-bottom:2px solid var(--line);padding-bottom:22px;margin-bottom:40px}
-.eyebrow{font:700 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--slate);margin:0 0 14px}
-h1{font-family:var(--head);font-weight:400;font-size:clamp(40px,8vw,76px);line-height:1;
-  margin:0 0 16px;letter-spacing:.01em}
-.sub{font-size:clamp(16px,2.2vw,20px);line-height:1.5;max-width:46em;margin:0;color:var(--slate)}
-h2{font:700 13px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;
-  color:var(--slate);margin:44px 0 18px}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--paper2);
-  border:2px solid var(--line);border-radius:14px;padding:20px 22px;
-  transition:transform .15s ease, box-shadow .15s ease}
-a.card:hover{transform:translateY(-3px);box-shadow:0 8px 0 -2px var(--line)}
-a.card h3{font-family:var(--head);font-weight:400;font-size:26px;margin:0 0 8px;line-height:1.1}
-a.card p{margin:0;font-size:15px;line-height:1.45;color:var(--slate)}
-.wide{grid-column:1/-1}
-.wide h3{font-size:32px}
-.note{margin:46px 0 0;padding:18px 22px;border-left:4px solid var(--rose);
-  background:var(--paper2);font-size:15px;line-height:1.55}
-.note strong{color:var(--rose)}
-footer{margin-top:54px;padding-top:22px;border-top:2px solid var(--line);
-  font-size:14px;line-height:1.6;color:var(--slate)}
-footer a{color:var(--teal)}
-</style>
+<meta name="description" content="Does a plant's shape tell you what it is for? SCI 6492 Quantitative Aesthetics, Harvard GSD.">
+<!-- the front door is the garden itself -->
+<link rel="canonical" href="03_Game/clay-plant-garden/clay_plant_garden.html">
+<meta http-equiv="refresh" content="0; url=03_Game/clay-plant-garden/clay_plant_garden.html">
+<style>html,body{margin:0;height:100%;background:#EFE6D2}</style>
+<script>location.replace('03_Game/clay-plant-garden/clay_plant_garden.html'+location.search+location.hash);</script>
 </head>
-<body>
-
-<header>
-  <p class="eyebrow">SCI 6492 Quantitative Aesthetics &middot; Harvard GSD</p>
-  <h1>Leaf Me Alone</h1>
-  <p class="sub">Does a plant&rsquo;s shape tell you what it is for? We measured leaves, roots
-  and fruits against three uses &mdash; eaten, used as medicine, known to be poisonous &mdash; and
-  built a garden where four readers argue over plants you sculpt yourself.</p>
-</header>
-
-<h2>The garden</h2>
-<div class="cards">
-  <a class="card wide" href="03_Game/clay-plant-garden/clay_plant_garden.html">
-    <h3>Clay Plant Garden</h3>
-    <p>Sculpt a leaf, a fruit and a root, plant it, and let China, India, North America
-    and Europe each read it their own way. Plants other visitors have grown are already
-    there. Double-click for full screen.</p>
-  </a>
-</div>
-
-<h2>The three trait spaces</h2>
-<div class="cards">
-  <a class="card" href="04_Trait_Spaces/Leaf_space.html">
-    <h3>Leaf space</h3>
-    <p>127 species, 11 leaf parameters, every three-axis view of the space.</p>
-  </a>
-  <a class="card" href="04_Trait_Spaces/Root_space.html">
-    <h3>Root space</h3>
-    <p>1,932 species. Where the signal turns out to be chemistry rather than shape.</p>
-  </a>
-  <a class="card" href="04_Trait_Spaces/Fruit_space.html">
-    <h3>Fruit space</h3>
-    <p>1,888 species. The one result that is pure geometry and holds up.</p>
-  </a>
-</div>
-
-<h2>The presentation</h2>
-<div class="cards">
-  <a class="card" href="01_Presentation/Leaf_Me_Alone_Presentation.pdf">
-    <h3>Slides</h3>
-    <p>The final presentation, as a PDF.</p>
-  </a>
-  <a class="card" href="02_Demo_Video/Leaf_Me_Alone_Demo.mp4">
-    <h3>Walkthrough</h3>
-    <p>A recorded tour of the pages and the garden (33 MB).</p>
-  </a>
-</div>
-
-<p class="note"><strong>Never eat or use a plant because of it.</strong> Every reading here
-comes from a statistical model fitted to trait databases, with weak to moderate evidence
-(leave-genus-out cross-validated AUC 0.62 to 0.77). A score says how often local plants of
-that shape carry that use &mdash; not what any real plant does. Do not eat or treat anything
-on the basis of this page.</p>
-
-<footer>
-  Qianyu Tang &amp; Alice Hu &middot; Fall 2026<br>
-  Trait data: PFAF, AusTraits, GRooT, BIEN and the TRY-derived leaf set; see each
-  space&rsquo;s own source note.
-</footer>
-
-</body>
+<body><noscript><p style="font:16px/1.5 system-ui;padding:2rem;color:#3B2A1E">
+<a href="03_Game/clay-plant-garden/clay_plant_garden.html">Open the garden</a></p></noscript></body>
 </html>

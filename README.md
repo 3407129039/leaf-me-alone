@@ -17,7 +17,7 @@ garden where four regional readers argue over plants you sculpt yourself.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The landing page the site opens on |
+| `index.html` | Sends the visitor straight into the garden |
 | `03_Game/clay-plant-garden/` | The garden game: sculpt a plant, plant it, hear it read |
 | `04_Trait_Spaces/` | Leaf, root and fruit trait spaces, one HTML file each |
 | `01_Presentation/` | The final presentation (PDF) |
