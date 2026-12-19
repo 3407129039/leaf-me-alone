@@ -17,7 +17,10 @@
 (function () {
   'use strict';
   var CFG = window.GARDEN_CLOUD || {};
-  var LIVE = !!(CFG.url && CFG.key);
+  // Supabase's Data API page shows the URL with /rest/v1/ on the end; the calls below add
+  // that themselves, so take whatever was pasted back to the project's own address.
+  var ROOT = String(CFG.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  var LIVE = !!(ROOT && CFG.key);
   var SHOW = Math.max(0, Math.min(60, CFG.show == null ? 24 : CFG.show));
   var TABLE = 'garden_plants';
   var r4 = function (v) { return Math.round(v * 1e4) / 1e4; };
@@ -26,13 +29,13 @@
   /* ---------- where the rows live ---------- */
   var store = LIVE ? {
     list: function (n) {
-      return fetch(CFG.url + '/rest/v1/' + TABLE +
+      return fetch(ROOT + '/rest/v1/' + TABLE +
         '?select=id,nick,body,seed&order=created_at.desc&limit=' + n,
         { headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key } })
         .then(function (r) { if (!r.ok) throw new Error('read ' + r.status); return r.json(); });
     },
     add: function (row) {
-      return fetch(CFG.url + '/rest/v1/' + TABLE, {
+      return fetch(ROOT + '/rest/v1/' + TABLE, {
         method: 'POST',
         headers: {
           apikey: CFG.key, Authorization: 'Bearer ' + CFG.key,
