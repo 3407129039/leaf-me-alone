@@ -15,6 +15,18 @@ const times=o=>(o>=10?Math.round(o):o>=1?o.toFixed(1):o.toFixed(2)).replace(/\.0
 const SPREAD=t=>t<.6?['they mostly agree','#708E62']:t<1.3?['they pull apart','#C08A2E']:['they flatly disagree','#9B3426'];
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="#3B2A1E" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/><path d="M10.5 7.6v5.8M7.6 10.5h5.8"/></svg>';
 
+// JejuHallasan carries no Han characters, so a Chinese name would come out blank. Say it in
+// roman letters and let the characters follow in brackets, smaller and in the page's own face.
+const ESC=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function han(txt){
+ if(txt==null)return '';
+ const R=window.JURY_ROMAN||{},P=window.JURY_ROMAN_PLAIN||[];
+ return ESC(txt).replace(/[\u3400-\u9fff]+/g,m=>{
+  const r=R[m];
+  if(!r)return '<span class="han">'+m+'</span>';
+  return P.indexOf(m)>=0?r:r+' <span class="han">('+m+')</span>'});
+}
+
 /* ---------------- the click tag ---------------- */
 const tag=document.createElement('div');tag.className='jtag';L.appendChild(tag);
 tag.innerHTML='<h4><span class="jt-name"></span><em class="jt-book"></em></h4>'
@@ -30,7 +42,7 @@ tag.querySelector('.jico').onclick=e=>{e.stopPropagation();openNear()};
 tag.addEventListener('pointerdown',e=>e.stopPropagation());
 
 function fillTag(){const d=D[key];if(!d)return;
- tName.textContent=d.label||d.name;tBook.textContent=d.book==='jiuhuang'?'救荒本草':d.book==='garden'?'grown here':'Voynich';
+ tName.innerHTML=han(d.label||d.name);tBook.innerHTML=han(d.book==='jiuhuang'?'救荒本草':d.book==='garden'?'grown here':'Voynich');
  tag.querySelectorAll('.jtabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===dim));
  tRows.innerHTML=REG.map(r=>{const e=d.r[r.id][dim];
   return `<div class="jrow"><b>${r.label}</b><span class="jbar"><i style="width:${(frac(e.odds)*100).toFixed(1)}%;background:${hue(e.odds)}"></i><u></u></span><s>${times(e.odds)}</s></div>`}).join('');
@@ -90,7 +102,7 @@ deep.innerHTML='<div class="jtable"></div><div class="jwash"></div>'   // the ta
  +  `<div class="jfoot2"><button class="jnearbtn">${PIN}<em>Nearest real plant</em></button></div>`
  + '</div>'
  +'<div class="jbook">'
- +  '<h2 class="jd-name"></h2><p class="jd-sub"></p>'
+ +  '<div class="jd-head"><h2 class="jd-name"></h2><p class="jd-sub"></p></div>'
  +  '<div class="jmodel"><canvas class="jd-flat"></canvas></div>'
  +  '<div class="jtabs2"></div>'
  +  '<div class="jzones"></div>'
@@ -124,7 +136,7 @@ function openDeep(){if(!key)return;closeTag();dispatchEvent(new CustomEvent('gar
 function closeDeep(){deep.classList.remove('on');clearInterval(typeT);dispatchEvent(new Event('judge:quiet'))}
 
 function fillDeep(){const d=D[key];if(!d)return;
- dName.textContent=d.label||d.name;
+ dName.innerHTML=han(d.label||d.name);
  dSub.textContent=(d.book==='jiuhuang'?'救荒本草 · from the woodcut':d.book==='garden'?'Grown in this garden · '+(d.who||'made by a visitor'):'Voynich manuscript · from the drawing');
  dTabs.querySelectorAll('.jtab').forEach(b=>b.classList.toggle('on',b.dataset.d===dim));
  dNotes.querySelectorAll('.jnote').forEach(nd=>{const rr=d.r[nd.dataset.r];

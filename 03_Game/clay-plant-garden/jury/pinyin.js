@@ -1,0 +1,5 @@
+/* Romanised forms of the Chinese names, so a page set in JejuHallasan, which carries no
+ * Han characters, still says the name. Taken from the entry keys of jury/scores.js, which
+ * are the project's own spellings. Edit a reading here and every page follows.  */
+window.JURY_ROMAN={"救荒本草": "Jiuhuang Bencao", "白水葒苗": "Baishuihongmiao","萹蓄": "Bianxu","柴胡": "Chaihu","車輪菜": "Cheluncai","川芎": "Chuanxiong","刺薊菜": "Cijicai","大薊": "Daji","大藍": "Dalan","地榆": "Diyu","防風": "Fangfeng","藁本": "Gaoben","葛勒子秧": "Geleziyang","紅花菜": "Honghuacai","黃耆": "Huangqi","茴香": "Huixiang","桔梗": "Jiegeng","款冬花": "Kuandonghua","連翹": "Lianqiao","龍膽草": "Longdancao","漏蘆": "Loulu","馬兜鈴": "Madouling","馬蘭頭": "Malantou","前胡": "Qianhu","青杞": "Qingqi","山莧菜": "Shanxiancai","蛇床子": "Shechuangzi","石竹子": "Shizhuzi","鼠菊": "Shuju","酸漿草": "Suanjiangcao","威靈仙": "Weilingxian","夏枯草": "Xiakucao","仙靈脾": "Xianlingpi","豨薟": "Xixian","萱草花": "Xuancaohua","旋覆花": "Xuanfuhua","野生薑": "Yeshengjiang","鬱臭苗": "Yuchoumiao","澤漆": "Zeqi","澤瀉": "Zexie","豬牙菜": "Zhuyacai","卷一": "Vol. 1"};
+window.JURY_ROMAN_PLAIN=["卷一"];
