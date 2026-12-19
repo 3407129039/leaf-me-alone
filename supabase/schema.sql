@@ -43,6 +43,13 @@ create policy "anyone may plant"
   to anon, authenticated
   with check (true);
 
+-- The policies above say what a visitor may do; these grants are what lets the Data API
+-- see the table at all. Only this one table is exposed, so nothing else you create later
+-- is reachable -- which is why the project's "Grant API access to new tables
+-- automatically" switch should stay off.
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.garden_plants to anon, authenticated;
+
 -- No update and no delete policy, so a visitor cannot change or remove
 -- anybody's plant, their own included. You can still do both from the
 -- dashboard, which does not go through these rules.
