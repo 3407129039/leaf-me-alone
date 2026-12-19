@@ -392,12 +392,25 @@ window.__bookPlant=(k,z,holder)=>{if(!(window.__LIBPROTO||{})[k])return false;tr
 // you go; when you stop they turn to face you and sway. Rest the pointer on a plant and each holds up its own little score card.
 const GJ={el:null,list:[],key:null,started:false};
 const GPOS={India:[.16,.21],Europe:[.37,.16],China:[.63,.16],NorthAmerica:[.84,.21]};
+const BUBBLES=[
+ {d:'M 115.8,25.4 C 121.5,33.7 115.9,45.2 110.8,54.7 C 105.8,64.3 99.2,75.3 87.9,78.5 C 76.7,81.7 65.1,74.5 48.4,72.5 C 31.7,70.4 0.6,73.9 -4.6,67.1 C -9.8,60.3 11.9,44.5 19.6,34.7 C 27.3,24.8 27.4,17.0 38.1,12.2 C 48.8,7.5 65.1,5.9 79.1,8.3 C 93.1,10.6 110.1,17.0 115.8,25.4 Z',cx:-16.9,cy:70.7,r:5.0},
+ {d:'M 7.2,80.3 C -0.9,75.0 14.3,55.4 16.6,43.6 C 18.9,31.8 11.7,21.7 20.0,14.8 C 28.3,7.8 48.6,4.0 62.7,5.0 C 76.8,5.9 87.6,12.8 98.4,19.9 C 109.3,27.0 122.9,35.5 123.1,44.5 C 123.2,53.5 110.3,64.7 99.2,69.9 C 88.1,75.0 78.0,71.3 61.5,73.2 C 44.9,75.1 15.2,85.6 7.2,80.3 Z',cx:-3.7,cy:86.4,r:5.3},
+ {d:'M 61.1,8.2 C 75.5,8.0 92.4,9.8 101.7,16.1 C 111.0,22.5 112.5,33.4 113.0,43.4 C 113.5,53.4 113.5,66.0 104.5,71.9 C 95.5,77.7 80.3,74.1 62.8,76.0 C 45.3,77.9 16.6,88.0 7.4,82.3 C -1.7,76.6 9.5,56.2 12.1,44.6 C 14.6,32.9 12.9,24.1 21.7,17.6 C 30.5,11.0 46.7,8.5 61.1,8.2 Z',cx:-3.2,cy:88.6,r:5.9},
+ {d:'M 25.6,10.7 C 35.0,5.1 55.8,6.4 69.7,8.7 C 83.7,11.0 93.9,15.9 103.1,23.3 C 112.3,30.8 122.6,40.9 121.0,50.0 C 119.4,59.0 106.0,69.3 94.2,73.5 C 82.5,77.7 73.1,72.7 55.6,73.3 C 38.1,73.9 3.8,82.8 -3.0,76.7 C -9.9,70.6 12.2,51.4 17.4,39.5 C 22.5,27.6 16.2,16.2 25.6,10.7 Z',cx:-14.7,cy:81.6,r:5.1}
+];
 function gardenJudges(){if(GJ.started)return;GJ.started=true;
  const el=GJ.el=document.createElement('div');el.id='gjudges';document.body.appendChild(el);
  const M=window.JURY_META;
  Object.keys(FIG).forEach((r,i)=>{const k=FIG[r],box=document.createElement('div');box.className='gj';box.dataset.r=r;box.style.left=GPOS[r][0]*100+'%';box.style.top=GPOS[r][1]*100+'%';
   // what the judge says about the plant you are standing by: one word, in a bubble
-  box.innerHTML='<div class="gjbub"><span class="gjskin"></span><em class="gjsay"></em></div>';
+  // Each judge gets a bubble of its own: one closed curve through eight points at uneven radii,
+  // with one lobe drawn out towards the speaker below and a small bubble adrift past its tip.
+  const B=BUBBLES[i%BUBBLES.length];
+  box.innerHTML='<div class="gjbub">'
+   +'<svg class="gjskin" viewBox="-26 0 153 98" preserveAspectRatio="none" aria-hidden="true">'
+   +  '<path d="'+B.d+'" fill="url(#gjglass)" stroke="#3B2A1E" stroke-opacity=".78" stroke-width="1.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+   +  '<circle cx="'+B.cx+'" cy="'+B.cy+'" r="'+B.r+'" fill="url(#gjglass)" stroke="#3B2A1E" stroke-opacity=".7" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'
+   +'</svg><em class="gjsay"></em></div>';
   box.title=(M&&M.regions.find(x=>x.id===r)||{label:r}).label;
   el.appendChild(box);const j={r,k,v:null,box,ph:i*1.7,hop:0,lag:0,jt:0};GJ.list.push(j);
   box.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();j.jt=.0001;if(j.v)j.v.poke(1.4)})});
@@ -430,7 +443,12 @@ function gardenJudges(){if(GJ.started)return;GJ.started=true;
    // the reading this judge leans on hardest, which is what it would say out loud
    const top=Object.keys(WORD).sort((a,b)=>(rr[b]?rr[b].odds:0)-(rr[a]?rr[a].odds:0))[0];
    const el=j.box.querySelector('.gjsay');if(!el)return;
-   el.textContent=WORD[top]+'.';
+   // how it ends says how sure the judge is. odds is this reading against how often plants
+   // of that use turn up in the judge's own region, so 1 is "no different from usual here":
+   //   under 1.5 the lean is too slight to call, over 3 it is emphatic.
+   const o=rr[top].odds, end=o<1.5?'?':o<3?'.':'!';
+   el.textContent=WORD[top]+end;
+   el.dataset.sure=o<1.5?'low':o<3?'mid':'high';
    el.style.setProperty('--w',frac(rr[top].odds).toFixed(2));
    const b=j.box.querySelector('.gjbub');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
   GJ.list.forEach(j=>j.v&&j.v.poke(.6))})}
@@ -498,22 +516,20 @@ const st=document.createElement('style');st.textContent=
  +'#gjudges .gj::before{content:"";position:absolute;left:-45%;top:-35%;width:190%;height:170%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,220,.75),rgba(255,240,205,.3) 55%,rgba(255,240,205,0));animation:jglow 3.6s ease-in-out infinite}'
  +'#gjudges canvas.j3d{position:absolute;left:-30%;top:-20%;width:160%;height:150%;visibility:hidden}#gjudges .gj.has3d canvas.j3d{visibility:visible}'
  // the bubble: glass with a hand-drawn edge that never quite settles
- +'#gjudges .gjbub{position:absolute;left:50%;bottom:calc(100% + 1.1vh);transform:translate(-50%,.9vh) scale(.88);'
- +  'padding:.95vh 1.6vh 1vh;white-space:nowrap;opacity:0;'
- +  'transition:opacity .45s ease,transform .62s cubic-bezier(.22,1.35,.36,1);'
- +  'font:400 1.75vh/1.15 var(--ui);color:#3B2A1E;text-align:center}'
+ // the bubble keeps its drawn proportions: a fixed box, the words set where the body is widest
+ +'#gjudges .gjbub{position:absolute;left:46%;bottom:calc(100% + .2vh);width:15vh;height:9.6vh;'
+ +  'transform:translate(-50%,.9vh) scale(.88);opacity:0;pointer-events:none;'
+ +  'transition:opacity .45s ease,transform .62s cubic-bezier(.22,1.35,.36,1)}'
+ +'#gjudges .gjsay[data-sure=low]{opacity:.72}#gjudges .gjsay[data-sure=high]{font-size:2.05vh}'
+ +'#gjudges .gjsay{position:absolute;left:57.5%;top:44.9%;transform:translate(-50%,-50%);'
+ +  'white-space:nowrap;font:400 1.8vh/1.15 var(--ui);font-style:normal;color:#3B2A1E;letter-spacing:.01em}'
  +'#gjudges.cards .gjbub{opacity:1;transform:translate(-50%,0) scale(1)}'
  +'#gjudges.cards .gjbub.pop{animation:gjrise .62s cubic-bezier(.22,1.35,.36,1) both,gjbob 5.2s ease-in-out .62s infinite}'
  +'@keyframes gjrise{from{opacity:0;transform:translate(-50%,1.3vh) scale(.84)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
  +'@keyframes gjbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.45vh)}}'
- +'#gjudges .gjskin{position:absolute;inset:0;z-index:-1;'
- +  'border-radius:1.7vh 2vh 1.8vh 1.6vh/1.9vh 1.6vh 2vh 1.7vh;'
- +  'background:var(--glass);backdrop-filter:blur(.7vh) saturate(1.1);-webkit-backdrop-filter:blur(.7vh) saturate(1.1);'
- +  'border:.17vh solid var(--glassline);filter:url(#inkwobble)}'
- +'#gjudges .gjskin::after{content:"";position:absolute;left:17%;top:calc(100% - .85vh);width:1.7vh;height:1.7vh;'
- +  'background:rgba(240,232,214,.52);border-right:.17vh solid var(--glassline);border-bottom:.17vh solid var(--glassline);'
- +  'border-bottom-right-radius:.45vh;transform:rotate(56deg) skew(-9deg)}'
- +'#gjudges .gjsay{font-style:normal;letter-spacing:.01em}';
+ // the skin is one drawn path: puffed lobes all round and a tail that runs off the lower left
+ +'#gjudges .gjskin{position:absolute;inset:0;z-index:-1;overflow:visible;filter:url(#inkwobble)}'
+ +'';
 document.head.appendChild(st);
 window.__judges3d={views,mountAll,FIG,makeJudge,loadMesh};
 })();
