@@ -58,7 +58,7 @@ async function openStream(id){if(video.srcObject)video.srcObject.getTracks().for
  const virt=/broadcast|virtual|obs|effect|camo|snap|xsplit|mmhmm/i,tr=st.getVideoTracks()[0];
  if(!id&&virt.test(tr.label||'')){const real=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='videoinput'&&d.label&&!virt.test(d.label));if(real)return openStream(real.deviceId)}}
 function toCanvas(p){const vw=video.videoWidth||640,vh=video.videoHeight||480,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,ox=(W-dw)/2,oy=(H-dh)/2;return[W-(ox+p.x*dw),oy+p.y*dh]}
-function track(){if(camOn&&video.readyState>=2&&video.currentTime!==lastTs){lastTs=video.currentTime;try{handle(rec.recognizeForVideo(video,performance.now()));ghostFrame()}catch(e){console.warn('hands:',e)}}requestAnimationFrame(track)}   // one bad frame must never stop the tracking
+function track(){if(camOn&&video.readyState>=2&&video.currentTime!==lastTs){lastTs=video.currentTime;try{const res=rec.recognizeForVideo(video,performance.now());if(window.__tutOn){hands=[];for(const id in pinchState)if(pinchState[id]){drop(id);pinchState[id]=false;pinchCount[id]=0}thumbT=0}else handle(res);ghostFrame()}catch(e){console.warn('hands:',e)}}requestAnimationFrame(track)}   // one bad frame must never stop the tracking
 function handle(r){const seen=new Set(),pinching=[];hands=[];const now=performance.now();let anyThumb=false;
  (r.landmarks||[]).forEach((lm,k)=>{const id=(r.handednesses?.[k]?.[0]?.categoryName)||('h'+k);seen.add(id);
   const pts=lm.map(toCanvas),sz=Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y)||1e-3,pd=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/sz;
