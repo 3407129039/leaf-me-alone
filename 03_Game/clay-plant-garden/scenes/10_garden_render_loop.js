@@ -7,7 +7,9 @@ let lastG=performance.now();
 let skipG=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastG)/1000);lastG=now;const t=now/1000;U.uTime.value=reduce?0:t;
  if(state==='walk'||state==='intro'){
-  if(state==='walk'){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
+  if(state==='walk'){const PAD=window.__pad||{f:0,turn:0};   // the thumb stick, when there is one; the keys win while they are held
+   const f=((keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0))||PAD.f,
+         turn=((keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0))||PAD.turn;
    PY.yv+=(turn*.72-PY.yv)*Math.min(1,dt*3);PY.yawT+=PY.yv*dt;PY.fv+=(f*1.55-PY.fv)*Math.min(1,dt*3);
    const fw=FW(),sp=PY.fv*dt;PY.x+=fw.x*sp;PY.z+=fw.z*sp;if(Math.abs(PY.fv)>.05)PY.bob+=dt*7*Math.abs(PY.fv)/2.1;
    let r=Math.hypot(PY.x,PY.z);if(r>27){PY.x*=27/r;PY.z*=27/r}

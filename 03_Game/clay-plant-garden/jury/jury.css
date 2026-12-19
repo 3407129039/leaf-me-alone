@@ -13,6 +13,7 @@
  padding:calc(var(--u)*13) calc(var(--u)*14) calc(var(--u)*12);transform-origin:top left;
  opacity:0;transform:scale(.96);transition:opacity .16s,transform .16s cubic-bezier(.2,1.2,.3,1)}
 .jtag.on{opacity:1;transform:scale(1)}
+#jurylayer>.jtag:not(.on){pointer-events:none}   /* a closed tag is invisible, so it must not catch a click either */
 .jtag h4{margin:0 0 calc(var(--u)*9);font:400 calc(var(--u)*16)/1.15 var(--ui);color:var(--slate);
  letter-spacing:.01em;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*8)}
 .jtag h4 em{font:400 calc(var(--u)*10.5)/1 var(--ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8A7055;flex:none}

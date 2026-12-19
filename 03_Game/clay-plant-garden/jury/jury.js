@@ -356,7 +356,13 @@ addEventListener('pointerup',e=>{if(!down)return;
  const m=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;
  if(m>6||anyOpen())return;
  if(inGarden(e)){const k=pick(e.clientX,e.clientY);
-  if(k){key=k;hoverOff(true);openDeep()}else hoverOff(true);return}
+  if(k){
+   // a thumb cannot hover, so the first tap brings up the plant's tag and the second opens the book
+   if(e.pointerType==='touch'&&!(tagOn&&key===k)){key=k;tag.classList.add('mini');openTag(e.clientX,e.clientY);
+    const A=window.__gardenAPI;if(A&&A.hoverPlant)A.hoverPlant(pick.obj);
+    dispatchEvent(new CustomEvent('garden:hover',{detail:{key:k}}));return}
+   key=k;hoverOff(true);openDeep()}
+  else hoverOff(true);return}
  if(!window.__gardenAPI&&(e.target===ov||e.target===stage)){
   if(tagOn)closeTag();else openTag(e.clientX,e.clientY)}},true);
 let hovK=null,hovO=null,hovT=0,offT=0;
