@@ -24,7 +24,11 @@ const texCache={},TEXCB={},WAIT=[1500,4000,9000];
 window.PLANT_TEX=(k,d)=>{const cb=TEXCB[k];if(cb){delete TEXCB[k];cb(d)}};
 function loadPack(k){return new Promise(res=>{let tries=0;const go=()=>{const s=document.createElement('script');s.src=`tex/${k}.js`+(tries?`?r=${tries}`:'');TEXCB[k]=d=>{s.remove();res(d)};
  s.onerror=()=>{s.remove();if(tries<WAIT.length)setTimeout(go,WAIT[tries++]);else{delete TEXCB[k];console.warn('Plant clay: could not load',s.src);res(null)}};document.head.appendChild(s)};go()})}
-function dataTex(url,opt){return new Promise(res=>{if(!url)return res(null);const img=new Image();img.onload=()=>{const t=new T.Texture(img);opt(t);t.needsUpdate=true;res(t)};img.onerror=()=>res(null);img.src=url})}
+// on a touch screen each picture is redrawn at no more than 512 px: a phone's memory, not its screen, is the limit
+const TEX_MAX=(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)?512:0;
+function fitTex(img){const k=TEX_MAX/Math.max(img.width,img.height);if(!TEX_MAX||!(k<1))return img;const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function dataTex(url,opt){return new Promise(res=>{if(!url)return res(null);const img=new Image();img.onload=()=>{const t=new T.Texture(fitTex(img));opt(t);t.needsUpdate=true;res(t)};img.onerror=()=>res(null);img.src=url})}
 function texSet(k){if(texCache[k])return texCache[k];const rep=!/^(slender|parallel|broad|cordate|palmate|serrate)$/.test(k),wrap=t=>{if(rep)t.wrapS=t.wrapT=T.RepeatWrapping};
  return texCache[k]=loadPack(k).then(d=>Promise.all([dataTex(d&&d.map,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=8;wrap(t)}),dataTex(d&&d.nrm,wrap)]))
   .then(([map,nrm])=>{if(!map||!nrm)delete texCache[k];return{map,nrm}})}

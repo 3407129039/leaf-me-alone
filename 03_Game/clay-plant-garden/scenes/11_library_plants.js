@@ -16,7 +16,19 @@ const LAYOUT={"plants":[{"n":"p016_plant1","x":-18.817,"z":-5.578,"h":0.37,"ry":
  const load=n=>new Promise(res=>{const sc=document.createElement('script');sc.src=`plants_js/${n}.js`;
   GCB[n]=b64=>{sc.remove();const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);loader.parse(u.buffer,'',g=>res(g.scene),e=>{console.warn('library plant',n,e);res(null)})};
   sc.onerror=()=>{sc.remove();delete GCB[n];console.warn('library plant: could not load',n);res(null)};document.head.appendChild(sc)});
- function plantKind(name,model){model.position.y=-(GROUND[name]||0);const proto=new T.Group();proto.add(model);(window.__LIBPROTO||(window.__LIBPROTO={}))[name]=proto;
+ // A phone cannot hold these models' pictures as they come: 415 of them at 512 px, about 580 MB once on the GPU, which
+ // is what got the page killed a few seconds in. On a touch screen each picture is redrawn at 128 px, and the same
+ // picture used by several plants (only 186 of the 415 differ) is kept once.
+ const SLIM=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,TEXS=new Map(),MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap'];
+ const DONE=new WeakMap();   // a texture met again (two materials share it) gets the same answer
+ function slimTex(t){if(DONE.has(t))return DONE.get(t);const r=slimTex0(t);DONE.set(t,r);return r}
+ function slimTex0(t){const im=t.image;if(!im||!im.width)return t;const k=128/Math.max(im.width,im.height);if(k>=1)return t;
+  const w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.drawImage(im,0,0,w,h);let f=2166136261;try{const d=x.getImageData(0,0,w,h).data;for(let i=0;i<d.length;i++)f=Math.imul(f^d[i],16777619)}catch(e){f=Math.random()}
+  const key=f+'|'+w+'x'+h+'|'+t.wrapS+'|'+t.wrapT+'|'+t.flipY+'|'+t.encoding,old=TEXS.get(key);
+  try{if(im.close)im.close()}catch(e){}if(old){t.dispose();return old}t.image=c;t.needsUpdate=true;TEXS.set(key,t);return t}
+ function slimModel(model){model.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>MAPS.forEach(k=>{if(m[k])m[k]=slimTex(m[k])}))})}
+ function plantKind(name,model){if(SLIM)slimModel(model);model.position.y=-(GROUND[name]||0);const proto=new T.Group();proto.add(model);(window.__LIBPROTO||(window.__LIBPROTO={}))[name]=proto;
   model.traverse(o=>{if(o.isMesh&&o.material){o.material.color&&o.material.color.multiplyScalar(.93);o.material.roughness=Math.max(.7,o.material.roughness??.8)}});
   proto.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(proto),top=Math.max(.05,bb.max.y),half=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
   for(const p of LAYOUT.plants.filter(q=>q.n===name)){const sc=p.h/top,o=new T.Group(),inst=proto.clone();inst.scale.setScalar(sc);o.add(inst);

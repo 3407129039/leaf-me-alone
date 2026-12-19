@@ -29,13 +29,15 @@ st.textContent = `
  box-shadow:0 calc(var(--u)*5) calc(var(--u)*12) rgba(43,43,51,.14)}
 #fullBtn svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #fullBtn.off{display:none}
-#screenTip{position:fixed;left:50%;top:calc(3.2vh + env(safe-area-inset-top));z-index:90;transform:translateX(-50%);
- width:max-content;max-width:min(78vw,120vh);padding:1.6vh 2.6vh;border-radius:var(--r);border:1px solid var(--glassline);
- background:var(--glass);backdrop-filter:blur(1.4vh) saturate(1.15);-webkit-backdrop-filter:blur(1.4vh) saturate(1.15);
- box-shadow:0 1vh 2.4vh rgba(43,43,51,.16);font:400 3.4vh/1.4 var(--ui);color:var(--ink);text-align:center;
- opacity:0;transition:opacity .6s ease;pointer-events:none}
-#screenTip.on{opacity:1;pointer-events:auto}
-#screenTip small{display:block;margin-top:.5vh;font:400 2.4vh/1.4 var(--body);color:var(--slate)}
+/* WeChat: the note and its arrow, up at the top right, pointing at WeChat's own ··· */
+#wxTip{position:fixed;z-index:90;right:calc(7.1vw + env(safe-area-inset-right));top:calc(1.2vh + env(safe-area-inset-top));
+ width:min(28.4vw,86vh);height:auto;cursor:pointer;opacity:0;transform:translateY(-1.2vh);transition:opacity .6s ease,transform .6s ease}
+#wxTip.on{opacity:1;transform:none}
+/* Safari on an iPhone: the garden washed pale, and the four steps on a card at the right */
+#homeTip{position:fixed;inset:0;z-index:150;background:rgba(239,230,210,.62);cursor:pointer;opacity:0;transition:opacity .5s ease}
+#homeTip.on{opacity:1}
+#homeTip img{position:absolute;top:50%;right:calc(8vw + env(safe-area-inset-right));height:81vh;height:81dvh;width:auto;max-width:46vw;object-fit:contain;
+ transform:translateY(-50%);filter:drop-shadow(0 1.2vh 3vh rgba(43,43,51,.16))}
 `;
 document.head.appendChild(st);
 
@@ -61,21 +63,28 @@ if (canFull && !appMode()) {
   setInterval(() => { b.classList.toggle('off', document.body.classList.contains('planting')); }, 400);
 }
 
-// ---- one tip, once, where the bars can only be removed from outside the page
-let tip = null;
-if (wechat) tip = ['WeChat keeps its bars over the garden.', 'Tap ··· at the top right, then open it in your browser.'];
-else if (iphone && !appMode()) tip = ['For the whole screen: tap Share, then Add to Home Screen.', 'Open the garden from its icon: no browser bars.'];
-else if (ios && !canFull && !appMode()) tip = ['For the whole screen: tap Share, then Add to Home Screen.', ''];
-const KEY = 'lma_screen_tip';
-let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (_) {}
-if (tip && !seen) {
-  const t = document.createElement('div');
-  t.id = 'screenTip'; t.setAttribute('role', 'note');
-  t.innerHTML = tip[0] + (tip[1] ? '<small>' + tip[1] + '</small>' : '');
+// ---- where the bars can only be removed from outside the page, say how, in the drawn notes
+// WeChat: every visit, since its bars come back every visit; a tap on the note puts it away.
+// Safari on an iPhone (or an iPad that cannot fill the screen): once on a device; a tap anywhere closes it.
+// Add ?tips to the address to see it again.
+const again = /[?&]tips\b/.test(location.search);
+const ASSET = 'ui/';
+if (wechat) {
+  const t = new Image(); t.id = 'wxTip'; t.alt = 'Open in default browser'; t.src = ASSET + 'open_browser.png';
+  t.onload = () => setTimeout(() => t.classList.add('on'), 1200);
+  t.addEventListener('click', e => { e.stopPropagation(); t.classList.remove('on'); setTimeout(() => t.remove(), 700); });
   document.body.appendChild(t);
-  const go = () => { t.classList.remove('on'); setTimeout(() => t.remove(), 700); };
-  t.addEventListener('click', go);
-  setTimeout(() => { t.classList.add('on'); try { localStorage.setItem(KEY, '1'); } catch (_) {} }, 1800);
-  setTimeout(go, 1800 + 9000);
+} else if ((iphone || (ios && !canFull)) && !appMode()) {
+  const KEY = 'lma_home_tip';
+  let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (_) {}
+  if (!seen || again) {
+    const w = document.createElement('div'); w.id = 'homeTip'; w.setAttribute('role', 'dialog');
+    w.setAttribute('aria-label', 'Add this page to your Home Screen: tap Share, then Add to Home Screen, then Add.');
+    const im = new Image(); im.alt = ''; im.src = ASSET + 'home_screen.webp'; w.appendChild(im);
+    const go = e => { if (e) e.stopPropagation(); w.classList.remove('on'); setTimeout(() => w.remove(), 600); };
+    w.addEventListener('click', go); w.addEventListener('touchend', go, { passive: true });
+    im.onload = () => setTimeout(() => { document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+      try { localStorage.setItem(KEY, '1'); } catch (_) {} }, 1200);
+  }
 }
 })();
