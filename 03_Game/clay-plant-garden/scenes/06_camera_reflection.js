@@ -4,7 +4,7 @@
 // a name made at the top of one file can be used in the files after it.
 
 // ---------- camera + MediaPipe (needs a page allowed to use the camera, e.g. localhost) ----------
-let rec=null,video=$('cam'),lastTs=-1,fistT=0,thumbT=0,fistArmed=true,thumbArmed=true,tune=null,lastPinchT=0,fingerN=0,fingerT=0;
+let rec=null,video=$('cam'),lastTs=-1,thumbT=0,thumbArmed=true,tune=null,lastPinchT=0,fingerN=0,fingerT=0;
 const PINCH_ON=.25,PINCH_OFF=.38,HOLD=3,SM=.3,pinchState={},pinchCount={},smooth={};
 async function startCam(){if(camOn){stopCam();return}note('Waking the camera…');
  try{let mod;try{mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs')}catch(e){mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm')}
@@ -59,25 +59,26 @@ async function openStream(id){if(video.srcObject)video.srcObject.getTracks().for
  if(!id&&virt.test(tr.label||'')){const real=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='videoinput'&&d.label&&!virt.test(d.label));if(real)return openStream(real.deviceId)}}
 function toCanvas(p){const vw=video.videoWidth||640,vh=video.videoHeight||480,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,ox=(W-dw)/2,oy=(H-dh)/2;return[W-(ox+p.x*dw),oy+p.y*dh]}
 function track(){if(camOn&&video.readyState>=2&&video.currentTime!==lastTs){lastTs=video.currentTime;try{handle(rec.recognizeForVideo(video,performance.now()));ghostFrame()}catch(e){console.warn('hands:',e)}}requestAnimationFrame(track)}   // one bad frame must never stop the tracking
-function handle(r){const seen=new Set(),pinching=[];hands=[];const now=performance.now();let anyFist=false,anyThumb=false;
+function handle(r){const seen=new Set(),pinching=[];hands=[];const now=performance.now();let anyThumb=false;
  (r.landmarks||[]).forEach((lm,k)=>{const id=(r.handednesses?.[k]?.[0]?.categoryName)||('h'+k);seen.add(id);
   const pts=lm.map(toCanvas),sz=Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y)||1e-3,pd=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/sz;
   let x=(pts[4][0]+pts[8][0])/2,y=(pts[4][1]+pts[8][1])/2;const s=smooth[id]||[x,y];x=s[0]+(x-s[0])*SM;y=s[1]+(y-s[1])*SM;smooth[id]=[x,y];
   const raw=pinchState[id]?pd<PINCH_OFF:pd<PINCH_ON;pinchCount[id]=raw?(pinchCount[id]||0)+1:0;const was=pinchState[id];const pinch=was?raw:pinchCount[id]>=HOLD;pinchState[id]=pinch;
-  const gname=r.gestures?.[k]?.[0]?.categoryName||'None',palm=gname==='Open_Palm'&&!pinch;if(gname==='Closed_Fist')anyFist=true;if(gname==='Thumb_Up')anyThumb=true;
+  const gname=r.gestures?.[k]?.[0]?.categoryName||'None',palm=gname==='Open_Palm'&&!pinch;if(gname==='Thumb_Up')anyThumb=true;
   hands.push({pts,x,y,pinch,palm,px:pts[9][0],py:pts[9][1],lm,g:gname});
   if(mode==='color'&&k===0)setColorFrom(pts[9][0],pts[9][1]);
   if((mode==='assemble'||mode==='choose')&&k===0){
    if(pinch&&mode==='assemble'){if(!tune)tune={x,y,d:dens,f:fsz};else{const nd=Math.max(0,Math.min(1,tune.d+(x-tune.x)/(W*.6))),nf=Math.max(0,Math.min(1,tune.f-(y-tune.y)/(H*.6)));if(Math.abs(nd-dens)+Math.abs(nf-fsz)>.01){dens=nd;fsz=nf;plantDirty=true;sfx.drag(6)}}lastPinchT=now}
    else{tune=null;const ext=([t,j])=>Math.hypot(lm[t].x-lm[0].x,lm[t].y-lm[0].y)>1.12*Math.hypot(lm[j].x-lm[0].x,lm[j].y-lm[0].y),cnt=[[8,6],[12,10],[16,14],[20,18]].filter(ext).length;   // fingers held up, thumb not counted
-    if(now-lastPinchT>500&&gname!=='Closed_Fist'&&cnt>=1){if(cnt!==fingerN){fingerN=cnt;fingerT=now}else if(now-fingerT>700&&mode==='choose')setForm(cnt)}else fingerN=0}}
+    if(now-lastPinchT>500&&gname!=='Closed_Fist'&&gname!=='Thumb_Up'&&cnt>=1){if(cnt!==fingerN){fingerN=cnt;fingerT=now}else if(now-fingerT>700&&mode==='choose')setForm(cnt)}else fingerN=0}}
   if(mode!=='sculpt')return;
   if(pinch){pinching.push([x,y]);if(!was)grab(id,x,y);else move(id,x,y)}else{if(was)drop(id);if(palm)smoothAt(pts[9][0],pts[9][1],BR)}});
  for(const id in pinchState)if(!seen.has(id)){drop(id);pinchState[id]=false;pinchCount[id]=0}
  if(pinching.length===2&&mode==='sculpt'){for(const id in grabs)if(id!=='m')drop(id);twoHand(pinching[0],pinching[1])}else stretch=null;
- if(!anyFist)fistArmed=true;   // a fist only counts again after the hand has opened
- if(anyFist&&fistArmed&&(mode==='sculpt'||mode==='color'||mode==='assemble')){fistT=fistT||now;if(now-fistT>700){fistArmed=false;fistT=0;advance()}}else fistT=0;
- if(!anyThumb)thumbArmed=true;
- if(anyThumb&&thumbArmed&&(mode==='reveal'||mode==='color')){thumbT=thumbT||now;if(now-thumbT>800){thumbArmed=false;thumbT=0;mode==='reveal'?accept():unreveal()}}else thumbT=0}
+ if(!anyThumb)thumbArmed=true;   // a thumbs up counts again only once the hand has dropped
+ // one gesture says yes at every step: advance() knows what this one asks for, and at the reveal it keeps.
+ // Going back is the Back button; no gesture undoes a step any more.
+ if(anyThumb&&thumbArmed&&(mode==='sculpt'||mode==='color'||mode==='assemble'||mode==='reveal')){thumbT=thumbT||now;
+  if(now-thumbT>700){thumbArmed=false;thumbT=0;advance()}}else thumbT=0}
 new ResizeObserver(()=>{const r=stage.getBoundingClientRect();if(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5){const ow=W,oh=H;size();const fx=W/ow,fy=H/oh,sc=Q=>Q&&Q.map(([x,y])=>[x*fx,y*fy]);
  if(kind!=='root')store[kind]=P;store.leaf=sc(store.leaf);store.fruit=sc(store.fruit);if(kind!=='root')P=store[kind];RB.forEach(b=>{b.p=sc(b.p);b.r0*=fy;b.atS*=fy});dirty=true}}).observe(stage);

@@ -14,9 +14,9 @@ function smoothAt(x,y,r){kind==='root'?rSmooth(x,y,r):cSmooth(x,y,r)}
 function twoHand(a,b){kind==='root'?rTwo(a,b):cTwoHand(a,b)}
 const ORDER=['leaf','fruit','root'];
 const NOTES={
- cam:{leaf:{sculpt:'Pinch the edge and pull.\nSmooth with an open palm.\nMake a fist to turn into a 3D leaf.'},
-  fruit:{sculpt:'Now a fruit. Pinch its edge and pull.\nSmooth with an open palm.\nMake a fist to choose its colour.',color:'Move your hand left and right for hue,\nup and down for depth of colour.\nMake a fist to turn into a 3D fruit.'},
-  root:{sculpt:'Last, a root. Pinch and pull out quickly\nto sprout a new root or grow a tip.\nPinch and hold still, then pull:\nits edge thickens it, its middle bends it.\nMake a fist to turn into a 3D root.'},
+ cam:{leaf:{sculpt:'Pinch the edge and pull.\nSmooth with an open palm.\nThumbs up to turn it into a 3D leaf.'},
+  fruit:{sculpt:'Now a fruit. Pinch its edge and pull.\nSmooth with an open palm.\nThumbs up to choose its colour.',color:'Move your hand left and right for hue,\nup and down for depth of colour.\nThumbs up to turn it into a 3D fruit.'},
+  root:{sculpt:'Last, a root. Pinch and pull out quickly\nto sprout a new root or grow a tip.\nPinch and hold still, then pull:\nits edge thickens it, its middle bends it.\nThumbs up to turn it into a 3D root.'},
   reveal:'Thumbs up to keep it.\nReset to sculpt it again.'},
  mouse:{leaf:{sculpt:'Drag the edge and pull.\nShift-drag to smooth.\nDouble-click to turn into a 3D leaf.'},
   fruit:{sculpt:'Now a fruit. Drag its edge and pull.\nShift-drag to smooth.\nDouble-click to choose its colour.',color:'Move left and right for hue,\nup and down for depth of colour.\nClick to turn into a 3D fruit.'},
@@ -24,7 +24,7 @@ const NOTES={
   reveal:'Click to keep it.\nReset to sculpt it again.'},
  choose:{cam:'Four ways to put your parts together:\n1 tree, 2 rosette, 3 vine, 4 creeping.\nHold up 1 to 4 fingers to choose one.\nOnce chosen, it stays.',
   mouse:'Four ways to put your parts together:\n1 tree, 2 rosette, 3 vine, 4 creeping.\nClick one, or press 1 to 4, to choose.\nOnce chosen, it stays.'},
- assemble:{cam:'Pinch and drag: sideways for leaves,\nup and down for fruit.\nMake a fist to finish.',
+ assemble:{cam:'Pinch and drag: sideways for leaves,\nup and down for fruit.\nThumbs up to finish.',
   mouse:'Drag: sideways for leaves,\nup and down for fruit.\nDouble-click to finish.'},
  done:'Your plant is complete.\nReset to begin a new one.'};
 let camOn=false;
@@ -39,7 +39,8 @@ const SAY={walk:'A quiet garden, and somewhere in it, a well.\nWalk to it and lo
  done:'Your plant is complete.'};
 const IC={pull:'<path d="M5 19c3-1 5-4 6-7M11 12l7-7M13 5h5v5"/>',smooth:'<path d="M4 9c2.5-2 5.5 2 8 0s5.5-2 8 0M4 15c2.5-2 5.5 2 8 0s5.5-2 8 0"/>',
  fire:'<path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.4 2.6-5 3.6-8.3 1.6 1.3 2 3 2 4.4 1-.8 1.8-2.2 2-3.6 2.5 2 3.9 4.8 3.9 7.5 0 3.5-2.6 6.2-5 6.2z"/>',
- keep:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',hold:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5"/><circle cx="12" cy="12" r="1.6"/>',
+ keep:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ thumb:'<path d="M7.4 21.4H5.3a1.7 1.7 0 0 1-1.7-1.7v-6.4a1.7 1.7 0 0 1 1.7-1.7h2.1z"/><path d="M7.4 11.6l3.5-7.7a1.1 1.1 0 0 1 1-.6A2.3 2.3 0 0 1 14.2 5.6v3.8h4.4a2.1 2.1 0 0 1 2 2.6l-1.5 6.7a2.5 2.5 0 0 1-2.4 2H9.1a1.7 1.7 0 0 1-1.7-1.7z"/>',hold:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5"/><circle cx="12" cy="12" r="1.6"/>',
  hue:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M5 8l14 8M19 8L5 16"/>',back:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/>',
  count:'<path d="M7 20V9M11 20V5M15 20V6M19 20V10"/>',
  keyW:'<rect x="7" y="3" width="10" height="9" rx="2"/><rect x="7" y="13" width="10" height="9" rx="2"/><path d="M12 9.5V5.5M10.4 7l1.6-1.6L13.6 7M12 14.5v4M10.4 17l1.6 1.6 1.6-1.6"/>',
@@ -48,13 +49,12 @@ const IC={pull:'<path d="M5 19c3-1 5-4 6-7M11 12l7-7M13 5h5v5"/>',smooth:'<path 
  pinch:'<circle cx="8.2" cy="8.8" r="2.3"/><path d="M11 12.5V5.2a1.2 1.2 0 0 1 2.4 0V12M13.4 12V6.6a1.2 1.2 0 0 1 2.4 0v5.9M15.8 12.5V9.2a1.2 1.2 0 0 1 2.4 0v5c0 3.9-2.6 6.8-6.2 6.8-3 0-5.2-1.9-6.2-4.5-.6-1.6-.3-3.4.9-4.6l1.5-1.3"/><path d="M18.6 5.4L22 2M19 2h3v3"/>',
  shiftDrag:'<rect x="1" y="1.8" width="7.4" height="6.4" rx="1.6"/><path d="M4.7 3.2L2.9 5.1h1.1v1.6h1.4V5.1h1.1z"/><path d="M11 12V6a1.2 1.2 0 0 1 2.4 0v5.5M13.4 11V4.6a1.2 1.2 0 0 1 2.4 0V11M15.8 11.2V6.2a1.2 1.2 0 0 1 2.4 0v4.8M18.2 11V9a1.2 1.2 0 0 1 2.4 0v5c0 3.9-2.6 7-6.2 7-2.6 0-4.4-1.4-5.6-3.4l-2.2-3.4c-.6-1 .6-2.1 1.6-1.4L11 15"/><path d="M1.5 14c1.3-1 2.6-1 3.9 0M1.5 17.5c1.3-1 2.6-1 3.9 0"/>',
  palm:'<path d="M8.6 12V5.5a1.2 1.2 0 0 1 2.4 0V11M11 11V4.2a1.2 1.2 0 0 1 2.4 0V11M13.4 11.2V5.2a1.2 1.2 0 0 1 2.4 0v6M15.8 11.6V8a1.2 1.2 0 0 1 2.4 0v5.6c0 4-2.6 7.4-6.3 7.4-2.6 0-4.4-1.4-5.6-3.4L4.1 14.2c-.6-1 .6-2.1 1.6-1.4l2.9 2.3"/><path d="M1.4 6c1.2-.9 2.4-.9 3.6 0M1.4 9.2c1.2-.9 2.4-.9 3.6 0"/>',
- fist:'<path d="M6.5 11.2c0-1.5 1.1-2.5 2.5-2.5h7.3c1.5 0 2.6 1.1 2.6 2.6v3.9c0 3.6-2.7 6.3-6.2 6.3s-6.2-2.7-6.2-6.3z"/><path d="M9.3 8.7v3.6M11.9 8.7v3.6M14.5 8.7v3.6M17.1 9v3.3"/><path d="M6.5 13.2c1.3-.4 3-.2 4.2.8"/>',
  dblclick:'<rect x="7.2" y="7" width="9.6" height="14.5" rx="4.8"/><path d="M12 7v4.6M7.2 11.6h9.6"/><path d="M12 1.6v2.6M7.4 2.8l1.4 1.9M16.6 2.8l-1.4 1.9"/>',
  drag:'<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V4.5a1.5 1.5 0 0 1 3 0V11M15 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7s-5-2-6.5-4.5L4 12.6c-.6-1 .6-2.2 1.6-1.5L9 13.5"/>'};
 // walking needs no badges: the garden explains itself (W/S, A/D and dragging still work)
-const HINTS={walk:[],cam:{leaf:[['pinch','Pinch & pull the edge'],['palm','Open palm smooths'],['fist','Fist to fire']],fruit:[['pinch','Pinch & pull the edge'],['palm','Open palm smooths'],['fist','Fist: colour']],
-  root:[['pinch','Pinch, pull out'],['hold','Hold still, then drag'],['fist','Fist to fire']],color:[['hue','Move your hand'],['fist','Fist to fire'],['back','Thumbs up: back']],
-  reveal:[['keep','Thumbs up to keep']],choose:[['count','Hold up 1–4 fingers']],assemble:[['pinch','Pinch & drag'],['fist','Fist to finish']],done:[]},
+const HINTS={walk:[],cam:{leaf:[['pinch','Pinch & pull the edge'],['palm','Open palm smooths'],['thumb','Thumbs up to fire']],fruit:[['pinch','Pinch & pull the edge'],['palm','Open palm smooths'],['thumb','Thumbs up: colour']],
+  root:[['pinch','Pinch, pull out'],['hold','Hold still, then drag'],['thumb','Thumbs up to fire']],color:[['hue','Move your hand'],['thumb','Thumbs up to fire'],['back','Back is on screen']],
+  reveal:[['thumb','Thumbs up to keep']],choose:[['count','Hold up 1–4 fingers']],assemble:[['pinch','Pinch & drag'],['thumb','Thumbs up to finish']],done:[]},
  mouse:{leaf:[['pinch','Drag the edge out'],['shiftDrag','Hold Shift + drag to smooth'],['dblclick','Double-click to fire']],fruit:[['pinch','Drag the edge out'],['shiftDrag','Hold Shift + drag to smooth'],['dblclick','Double-click: colour']],
   root:[['pinch','Drag out a root'],['hold','Hold, then drag'],['dblclick','Double-click to fire']],color:[['hue','Move the mouse'],['dblclick','Click to fire']],
   reveal:[['keep','Click to keep']],choose:[['count','Click or press 1–4']],assemble:[['pinch','Drag'],['dblclick','Double-click to finish']],done:[]}};
