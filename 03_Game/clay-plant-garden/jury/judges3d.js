@@ -385,7 +385,9 @@ function makeBook(holder){const cv=document.createElement('canvas');cv.className
  return{dispose(){R.dispose();try{R.forceContextLoss()}catch(e){}cv.remove();holder.classList.remove('jm3d')},show(k,z){const ok=setModel(k);tint(z);cv.style.display=ok?'':'none';holder.classList.toggle('jm3d',ok);return ok},
   frame(dt){if(!model||cv.style.display==='none')return;size();if(!drag){vel*=Math.pow(.05,dt);yaw+=dt*.35+vel*dt}piv.rotation.y=yaw;
    S.overrideMaterial=mask;R.setRenderTarget(rt);R.clear();R.render(S,C);S.overrideMaterial=null;R.setRenderTarget(null);R.clear();R.render(S,C);R.autoClear=false;R.render(IS,IC);R.autoClear=true}}}
-window.__bookPlant=(k,z,holder)=>{if(!(window.__LIBPROTO||{})[k])return false;try{if(!book)book=makeBook(holder);return book.show(k,z)}catch(e){console.warn('book plant 3D:',e);return false}};
+window.__bookPlant=(k,z,holder)=>{if(!(window.__LIBPROTO||{})[k])return false;
+ try{if(GJ.release)GJ.release()}catch(e){}   // free the sky's four first, so this one is not refused
+try{if(!book)book=makeBook(holder);return book.show(k,z)}catch(e){console.warn('book plant 3D:',e);return false}};
 
 // ---------- the four judges walking with you in the garden ----------
 // They float up and to the sides of the view, small, each with a soft glow. While you walk they hop along, turned the way
@@ -398,6 +400,12 @@ const BUBBLES=[
  {d:'M 61.1,8.2 C 75.5,8.0 92.4,9.8 101.7,16.1 C 111.0,22.5 112.5,33.4 113.0,43.4 C 113.5,53.4 113.5,66.0 104.5,71.9 C 95.5,77.7 80.3,74.1 62.8,76.0 C 45.3,77.9 16.6,88.0 7.4,82.3 C -1.7,76.6 9.5,56.2 12.1,44.6 C 14.6,32.9 12.9,24.1 21.7,17.6 C 30.5,11.0 46.7,8.5 61.1,8.2 Z',cx:-3.2,cy:88.6,r:5.9},
  {d:'M 25.6,10.7 C 35.0,5.1 55.8,6.4 69.7,8.7 C 83.7,11.0 93.9,15.9 103.1,23.3 C 112.3,30.8 122.6,40.9 121.0,50.0 C 119.4,59.0 106.0,69.3 94.2,73.5 C 82.5,77.7 73.1,72.7 55.6,73.3 C 38.1,73.9 3.8,82.8 -3.0,76.7 C -9.9,70.6 12.2,51.4 17.4,39.5 C 22.5,27.6 16.2,16.2 25.6,10.7 Z',cx:-14.7,cy:81.6,r:5.1}
 ];
+// A phone holds only a handful of WebGL canvases at once, and when one more is asked for the
+// browser takes back the oldest — which here is the garden itself, so the walk collapses and the
+// visit starts over. On a touch screen the book's page therefore keeps its drawn judges, and the
+// four in the sky hand their canvases back before the book opens one of its own.
+const LOW = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+
 function gardenJudges(){if(GJ.started)return;GJ.started=true;
  const el=GJ.el=document.createElement('div');el.id='gjudges';document.body.appendChild(el);
  const M=window.JURY_META;
@@ -418,6 +426,7 @@ function gardenJudges(){if(GJ.started)return;GJ.started=true;
  // some too. So the figures exist only while they are on screen, and give their canvases back a few seconds after.
  const mk=j=>{if(j.v||j.mk)return;j.mk=1;loadMesh(j.k).then(()=>{j.mk=0;if(!GJ.want||j.v)return;const cv=document.createElement('canvas');cv.className='j3d';j.box.appendChild(cv);
    try{j.v=makeJudge(cv,j.k);j.v.ready.then(ok=>{if(ok&&j.v)j.box.classList.add('has3d')})}catch(e){console.warn('garden judge',j.k,e);cv.remove();j.v=null}}).catch(()=>{j.mk=0})};
+ GJ.release=()=>{GJ.want=false;GJ.list.forEach(kill)};   // called before the book takes a canvas
  const kill=j=>{if(!j.v)return;try{j.v.dispose()}catch(e){}j.v=null;j.box.classList.remove('has3d');const cv=j.box.querySelector('canvas.j3d');if(cv)cv.remove()};
  let last=0,pPos=null,pYaw=null,spd=0,turn=0,hidT=0;
  (function loop(now){requestAnimationFrame(loop);const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
@@ -463,6 +472,7 @@ const views=new Map();   // button -> view
 let started=false,raf=0,last=0;
 function deepEl(){return document.querySelector('#jurylayer .jdeep')}
 function mountAll(){const btns=document.querySelectorAll('#jurylayer .jdeep .jchar');
+ if(LOW){btns.forEach(b=>{b.__j3d='failed';b.classList.add('no3d')});return}
  btns.forEach(b=>{if(b.__j3d)return;const k=FIG[b.dataset.r];if(!k)return;b.__j3d='loading';
   loadMesh(k).then(()=>{const cv=document.createElement('canvas');cv.className='j3d';b.appendChild(cv);
    try{const v=makeJudge(cv,k);views.set(b,v);b.__j3d=v;v.active(b.classList.contains('on'));
