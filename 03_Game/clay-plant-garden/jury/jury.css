@@ -46,6 +46,13 @@
 /* ---------- the detail page: a spread of notes, the judges, and the book ---------- */
 .jdeep{position:fixed;inset:0;background:var(--paper);z-index:60;display:none;overflow:hidden;font-family:var(--body)}
 .jdeep.on{display:flex;align-items:stretch;animation:jin .32s ease both}
+/* the bottom of the stack: a wooden table with a linen cloth over it, out of focus */
+.jtable{position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:url(paper/table.jpg) center 70%/cover no-repeat;
+ filter:blur(6px) saturate(.72) brightness(1.02);transform:scale(1.06)}
+/* its own layer, so the table can be tuned without touching how readable the page is */
+.jwash{position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(239,230,210,.34)}
+.jdeep>.jstage,.jdeep>.jbook{z-index:1}
 @keyframes jin{from{opacity:0}to{opacity:1}}
 .jclose{position:absolute;right:calc(var(--u)*20);top:calc(var(--u)*18);z-index:9;
  border:calc(var(--u)*1.4) solid var(--ink);background:var(--paper2);border-radius:calc(var(--u)*8);

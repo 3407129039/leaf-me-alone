@@ -82,7 +82,8 @@ function plan(sel){
  return{s,n,bub};
 }
 
-deep.innerHTML='<button class="jclose">Back</button>'
+deep.innerHTML='<div class="jtable"></div><div class="jwash"></div>'   // the table the book lies on, and the wash that keeps the page readable: two layers of their own
+ +'<button class="jclose">Back</button>'
  +'<div class="jstage"><div class="jcanvas">'
  +  '<div class="jchars"></div><div class="jnotes"></div>'
  +  '<div class="jbub"><span></span></div></div>'
