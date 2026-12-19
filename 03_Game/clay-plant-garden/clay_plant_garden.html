@@ -11,7 +11,7 @@
 <meta name="claude:search" content="Sculpt a leaf, a fruit or a root like clay with your hands, then fire it into a 3D drawing in the style of a medieval herbal, with ink outlines and watercolour washes. A soft green clay leaf with real light and shadow floats over the webcam view; pinch its edge to pull out lobes, with a heat glow where you pinch, and a drawn hand skeleton that turns yellow when pinching. A thumbs up turns the leaf into a veined 3D model that slowly turns on a turntable. Mouse dragging works too.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&family=Jeju+Hallasan&display=swap">
-<link rel="stylesheet" href="jury/jury.css?v=r30">
+<link rel="stylesheet" href="jury/jury.css?v=r38">
 <style>
 /* v01 look: paper + slate, ink outlines, chaptered story UI (after makemepulse "Nomadic Tribe") */
 :root{--paper:#EFE6D2;--paper2:#F6EFE0;--slate:#5B3F28;--slate2:#47301E;--ink:#3B2A1E;--teal:#4F7D55;--mint:#A9BD88;--rose:#9B3426;--sky:#E4D0AE;--blue:#3E5672;--line:var(--ink);
@@ -131,6 +131,10 @@ body.walking .note{background:var(--glass);backdrop-filter:blur(calc(var(--u)*9)
 #pad i{width:8.4vh;height:8.4vh;border-radius:50%;background:rgba(91,63,40,.5);border:1px solid var(--glassline);
  box-shadow:0 .5vh 1.2vh rgba(43,43,51,.2);transition:transform .16s cubic-bezier(.2,1.2,.3,1)}
 #pad.held i{transition:none;background:rgba(91,63,40,.68)}
+#wellOut{position:fixed;left:calc(3.5vh + env(safe-area-inset-left));bottom:calc(3.5vh + env(safe-area-inset-bottom));z-index:30;display:none;
+ padding:2vh 3.4vh;min-height:9vh;border-radius:var(--r);border:1px solid var(--glassline);background:var(--glass);color:var(--ink);cursor:pointer;
+ backdrop-filter:blur(1vh) saturate(1.1);-webkit-backdrop-filter:blur(1vh) saturate(1.1);box-shadow:0 1vh 2.4vh rgba(43,43,51,.14);font:400 3.6vh/1 var(--ui)}
+#wellOut.on{display:block}
 #pad::after{content:'walk';position:absolute;bottom:1.6vh;font:400 1.5vh/1 var(--ui);color:rgba(59,42,30,.5);letter-spacing:.14em}
 #turnme{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:var(--paper);text-align:center;padding:8vw}
 #turnme.on{display:grid}
@@ -197,8 +201,8 @@ your plant‑making journey?</p></div></div>
 <script defer src="scenes/09_planting.js?v=r35"></script>
 <script defer src="scenes/10_garden_render_loop.js?v=r25"></script>
 <script defer src="scenes/11_library_plants.js?v=r37"></script>
-<script defer src="scenes/93_credits.js?v=r34"></script>   <!-- who made this: a small button, top left -->
-<script defer src="scenes/94_touch.js?v=r25"></script>
+<script defer src="scenes/93_credits.js?v=r38"></script>   <!-- who made this: a small button, top left -->
+<script defer src="scenes/94_touch.js?v=r38"></script>
 <script defer src="scenes/95_hints.js?v=r19"></script>
 <script src="jury/judges.js?v=r19"></script>
 <script defer src="scenes/96_real_scores.js?v=r19"></script>
@@ -206,7 +210,7 @@ your plant‑making journey?</p></div></div>
 <script src="garden/config.js?v=r18"></script>
 <script defer src="scenes/97_cloud.js?v=r18"></script>
 <script defer src="scenes/98_fullscreen.js?v=r18"></script>
-<script defer src="scenes/99_screen.js?v=r36"></script>   <!-- phones: full screen where allowed, a tip where not -->
+<script defer src="scenes/99_screen.js?v=r38"></script>   <!-- phones: full screen where allowed, a tip where not -->
 <script defer src="scenes/99_scene_jump.js?v=r18"></script>
 <script src="jury/scores.js?v=r18"></script>
 <script src="jury/voice/lines.js?v=r18"></script>

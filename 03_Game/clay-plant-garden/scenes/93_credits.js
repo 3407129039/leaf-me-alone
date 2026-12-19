@@ -78,5 +78,5 @@ box.addEventListener('click', e => { if (e.target === box) shut(); });
 box.querySelector('.shut').addEventListener('click', shut);
 addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) { e.stopPropagation(); shut(); } }, true);
 // it is a note about the making, not part of the walk: keep it out of the way while a plant is being carried
-setInterval(() => { btn.style.display = document.body.classList.contains('planting') ? 'none' : ''; }, 400);
+setInterval(() => { btn.style.display = (document.body.classList.contains('planting') || document.querySelector('#jurylayer .jdeep.on, #jurylayer .jnear.on')) ? 'none' : ''; }, 300);
 })();

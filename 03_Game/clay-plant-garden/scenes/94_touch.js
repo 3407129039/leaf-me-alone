@@ -55,6 +55,22 @@ setInterval(() => {
   if (!on && id !== null) { id = null; knob.style.transform = ''; window.__pad.f = window.__pad.turn = 0; }
 }, 200);
 
+// ---------- the way back from the well ----------
+// With a keyboard, Esc climbs out of the well. A phone has no Esc, so at the well a button in the stick's place does it.
+const out = document.createElement('button');
+out.id = 'wellOut'; out.type = 'button'; out.textContent = '\u2190 Garden';
+out.setAttribute('aria-label', 'Back to the garden');
+document.body.appendChild(out);
+out.addEventListener('click', e => {
+  e.stopPropagation();
+  try { if (state === 'top' && !walking && !(window.__plant && window.__plant.PL)) leaveWell(); } catch (_) {}
+});
+setInterval(() => {
+  let at = false;
+  try { at = state === 'top' && !walking && !(window.__plant && window.__plant.PL) && !document.querySelector('.jdeep.on'); } catch (_) {}
+  out.classList.toggle('on', at);
+}, 250);
+
 // ---------- pinch, where the wheel swelled a root ----------
 // Two fingers over the sculpting canvas thicken or thin the root under them, as the wheel did.
 const ov = document.getElementById('ov');

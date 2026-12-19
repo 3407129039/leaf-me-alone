@@ -49,8 +49,8 @@
 /* ---------- the detail page: a spread of notes, the judges, and the book ---------- */
 .jdeep{position:fixed;inset:0;background:var(--paper);z-index:60;display:none;overflow:hidden;font-family:var(--body)}
 .jdeep.on{display:flex;align-items:stretch;animation:jin .32s ease both}
-/* the bottom of the stack: one flat colour, the middle tone of the wooden desk it replaces */
-.jtable{position:absolute;inset:0;z-index:0;pointer-events:none;background:#AF7647}
+/* the bottom of the stack: the page's own pale paper colour */
+.jtable{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--paper)}
 /* kept as a layer of its own, but clear: the desk shows as it is */
 .jwash{position:absolute;inset:0;z-index:0;pointer-events:none;background:transparent}
 .jdeep>.jstage,.jdeep>.jbook{z-index:1}
@@ -227,3 +227,13 @@
 
 /* the characters themselves, after their roman spelling: the page's own face, a size down */
 .han{font-family:var(--body);font-size:.6em;white-space:nowrap;font-weight:400;letter-spacing:0;opacity:.82}
+
+/* on a phone the design unit is tiny: the two ways out are sized by the screen instead, and kept clear of its edges */
+@media (pointer:coarse){
+ #jurylayer .jclose{right:calc(2.6vh + env(safe-area-inset-right));top:calc(2.6vh + env(safe-area-inset-top));
+  font-size:3.4vh;padding:2.2vh 3.6vh;border-width:.35vh;border-radius:1.6vh;min-height:9vh;letter-spacing:.12em}
+ #jurylayer .jfoot2{left:calc(2.6vh + env(safe-area-inset-left));bottom:calc(2.6vh + env(safe-area-inset-bottom))}
+ #jurylayer .jnearbtn{padding:1.8vh 3vh;gap:1.4vh;border-radius:1.6vh;min-height:9vh}
+ #jurylayer .jnearbtn svg{width:4.2vh;height:4.2vh}
+ #jurylayer .jnearbtn em{font-size:2.9vh}
+}
