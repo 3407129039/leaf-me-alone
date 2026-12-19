@@ -396,8 +396,9 @@ function gardenJudges(){if(GJ.started)return;GJ.started=true;
  const el=GJ.el=document.createElement('div');el.id='gjudges';document.body.appendChild(el);
  const M=window.JURY_META;
  Object.keys(FIG).forEach((r,i)=>{const k=FIG[r],box=document.createElement('div');box.className='gj';box.dataset.r=r;box.style.left=GPOS[r][0]*100+'%';box.style.top=GPOS[r][1]*100+'%';
-  box.innerHTML='<div class="gjcard"><b></b><span data-d="edible"><i></i><em>Edible</em></span><span data-d="medicinal"><i></i><em>Medical</em></span><span data-d="toxic"><i></i><em>Toxic</em></span></div>';
-  box.querySelector('b').textContent=(M&&M.regions.find(x=>x.id===r)||{label:r}).label;
+  // what the judge says about the plant you are standing by: one word, in a bubble
+  box.innerHTML='<div class="gjbub"><span class="gjskin"></span><em class="gjsay"></em></div>';
+  box.title=(M&&M.regions.find(x=>x.id===r)||{label:r}).label;
   el.appendChild(box);const j={r,k,v:null,box,ph:i*1.7,hop:0,lag:0,jt:0};GJ.list.push(j);
   box.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();j.jt=.0001;if(j.v)j.v.poke(1.4)})});
  // Each figure is its own WebGL canvas, and a page may keep only about sixteen; the camera's hand and body models take
@@ -424,8 +425,14 @@ function gardenJudges(){if(GJ.started)return;GJ.started=true;
    try{j.v.frame(dt)}catch(e){}})})(performance.now());
  addEventListener('garden:hover',e=>{const k=e.detail&&e.detail.key,D=window.JURY;GJ.key=k;el.classList.toggle('cards',!!(k&&D&&D[k]));
   if(!(k&&D&&D[k]))return;const d=D[k],frac=o=>Math.max(.02,Math.min(1,(Math.log10(o)+1)/2));
+  const WORD={edible:'Edible',medicinal:'Medical',toxic:'Toxic'};
   GJ.list.forEach(j=>{const rr=d.r[j.r];if(!rr)return;
-   j.box.querySelectorAll('.gjcard span').forEach(s=>{s.querySelector('i').style.width=(frac(rr[s.dataset.d].odds)*100).toFixed(0)+'%'})});
+   // the reading this judge leans on hardest, which is what it would say out loud
+   const top=Object.keys(WORD).sort((a,b)=>(rr[b]?rr[b].odds:0)-(rr[a]?rr[a].odds:0))[0];
+   const el=j.box.querySelector('.gjsay');if(!el)return;
+   el.textContent=WORD[top]+'.';
+   el.style.setProperty('--w',frac(rr[top].odds).toFixed(2));
+   const b=j.box.querySelector('.gjbub');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
   GJ.list.forEach(j=>j.v&&j.v.poke(.6))})}
 // ---------- loading, mounting, and one loop for the four ----------
 const loading={};
@@ -490,11 +497,23 @@ const st=document.createElement('style');st.textContent=
  +'#gjudges .gj{position:absolute;width:13vh;height:16vh;margin-left:-6.5vh;pointer-events:auto;cursor:pointer;transform-origin:50% 100%}'
  +'#gjudges .gj::before{content:"";position:absolute;left:-45%;top:-35%;width:190%;height:170%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,220,.75),rgba(255,240,205,.3) 55%,rgba(255,240,205,0));animation:jglow 3.6s ease-in-out infinite}'
  +'#gjudges canvas.j3d{position:absolute;left:-30%;top:-20%;width:160%;height:150%;visibility:hidden}#gjudges .gj.has3d canvas.j3d{visibility:visible}'
- +'#gjudges .gjcard{position:absolute;left:50%;bottom:calc(100% + 1.2vh);transform:translate(-50%,6px) scale(.92);width:15vh;padding:.8vh 1vh .6vh;background:#F6EFE0;border:1.4px solid #3B2A1E;border-radius:.6vh;box-shadow:0 .6vh 1.4vh rgba(59,42,30,.15);opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1);font:600 1.15vh/1.1 "Nunito Sans",sans-serif;color:#3B2A1E}'
- +'#gjudges.cards .gjcard{opacity:1;transform:translate(-50%,0) scale(1)}'
- +'#gjudges .gjcard b{display:block;font:700 1.35vh/1 "Rubik",sans-serif;margin-bottom:.5vh;color:#5B3F28}'
- +'#gjudges .gjcard span{display:flex;align-items:center;gap:.6vh;margin:.35vh 0}#gjudges .gjcard span i{display:block;height:.7vh;border-radius:.35vh;background:#7a5a3c;flex:none;max-width:8vh}'
- +'#gjudges .gjcard span em{font-style:normal;font-size:1.05vh;color:#6b5a4c;margin-left:auto}';
+ // the bubble: glass with a hand-drawn edge that never quite settles
+ +'#gjudges .gjbub{position:absolute;left:50%;bottom:calc(100% + 1.1vh);transform:translate(-50%,.9vh) scale(.88);'
+ +  'padding:.95vh 1.6vh 1vh;white-space:nowrap;opacity:0;'
+ +  'transition:opacity .45s ease,transform .62s cubic-bezier(.22,1.35,.36,1);'
+ +  'font:400 1.75vh/1.15 var(--ui);color:#3B2A1E;text-align:center}'
+ +'#gjudges.cards .gjbub{opacity:1;transform:translate(-50%,0) scale(1)}'
+ +'#gjudges.cards .gjbub.pop{animation:gjrise .62s cubic-bezier(.22,1.35,.36,1) both,gjbob 5.2s ease-in-out .62s infinite}'
+ +'@keyframes gjrise{from{opacity:0;transform:translate(-50%,1.3vh) scale(.84)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
+ +'@keyframes gjbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.45vh)}}'
+ +'#gjudges .gjskin{position:absolute;inset:0;z-index:-1;'
+ +  'border-radius:1.7vh 2vh 1.8vh 1.6vh/1.9vh 1.6vh 2vh 1.7vh;'
+ +  'background:var(--glass);backdrop-filter:blur(.7vh) saturate(1.1);-webkit-backdrop-filter:blur(.7vh) saturate(1.1);'
+ +  'border:.17vh solid var(--glassline);filter:url(#inkwobble)}'
+ +'#gjudges .gjskin::after{content:"";position:absolute;left:17%;top:calc(100% - .85vh);width:1.7vh;height:1.7vh;'
+ +  'background:rgba(240,232,214,.52);border-right:.17vh solid var(--glassline);border-bottom:.17vh solid var(--glassline);'
+ +  'border-bottom-right-radius:.45vh;transform:rotate(56deg) skew(-9deg)}'
+ +'#gjudges .gjsay{font-style:normal;letter-spacing:.01em}';
 document.head.appendChild(st);
 window.__judges3d={views,mountAll,FIG,makeJudge,loadMesh};
 })();

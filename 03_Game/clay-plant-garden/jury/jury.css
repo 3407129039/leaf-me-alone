@@ -6,18 +6,20 @@
 .stage.jpick,#ov.jpick{cursor:zoom-in}
 
 /* ---------- the click tag ---------- */
-.jtag{position:absolute;width:calc(var(--u)*348);background:var(--paper2);border:calc(var(--u)*1.6) solid var(--ink);
- border-radius:calc(var(--u)*14);box-shadow:calc(var(--u)*6) calc(var(--u)*6) 0 rgba(91,63,40,.18);
+.jtag{position:absolute;width:calc(var(--u)*348);
+ background:var(--glass);backdrop-filter:blur(calc(var(--u)*10)) saturate(1.15);-webkit-backdrop-filter:blur(calc(var(--u)*10)) saturate(1.15);
+ border:1px solid var(--glassline);
+ border-radius:var(--r);box-shadow:0 calc(var(--u)*8) calc(var(--u)*18) rgba(43,43,51,.14);
  padding:calc(var(--u)*13) calc(var(--u)*14) calc(var(--u)*12);transform-origin:top left;
  opacity:0;transform:scale(.96);transition:opacity .16s,transform .16s cubic-bezier(.2,1.2,.3,1)}
 .jtag.on{opacity:1;transform:scale(1)}
-.jtag h4{margin:0 0 calc(var(--u)*9);font:800 calc(var(--u)*14)/1.15 var(--head);color:var(--slate);
+.jtag h4{margin:0 0 calc(var(--u)*9);font:400 calc(var(--u)*16)/1.15 var(--ui);color:var(--slate);
  letter-spacing:.01em;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*8)}
-.jtag h4 em{font:700 calc(var(--u)*10)/1 var(--head);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8A7055;flex:none}
+.jtag h4 em{font:400 calc(var(--u)*10.5)/1 var(--ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8A7055;flex:none}
 .jtabs{display:flex;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*10)}
-.jtabs button{flex:1;border:calc(var(--u)*1.4) solid var(--ink);background:transparent;color:var(--ink);
- border-radius:calc(var(--u)*7);padding:calc(var(--u)*5) 0;cursor:pointer;
- font:700 calc(var(--u)*10.5)/1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+.jtabs button{flex:1;border:1px solid var(--glassline);background:transparent;color:var(--ink);
+ border-radius:var(--r);padding:calc(var(--u)*5) 0;cursor:pointer;
+ font:400 calc(var(--u)*11)/1 var(--ui);letter-spacing:.08em;text-transform:uppercase}
 .jtabs button.on{background:var(--slate);color:var(--paper2);border-color:var(--slate)}
 .jrow{display:flex;align-items:center;gap:calc(var(--u)*8);margin:calc(var(--u)*6) 0}
 .jrow b{flex:none;width:calc(var(--u)*78);font:600 calc(var(--u)*11)/1.2 var(--body);color:var(--ink)}

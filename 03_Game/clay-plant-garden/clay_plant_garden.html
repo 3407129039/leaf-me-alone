@@ -7,11 +7,15 @@
 <meta name="claude:search" content="Sculpt a leaf, a fruit or a root like clay with your hands, then fire it into a 3D drawing in the style of a medieval herbal, with ink outlines and watercolour washes. A soft green clay leaf with real light and shadow floats over the webcam view; pinch its edge to pull out lobes, with a heat glow where you pinch, and a drawn hand skeleton that turns yellow when pinching. A closed fist turns the leaf into a veined 3D model that slowly turns on a turntable. Mouse dragging works too.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&family=Jeju+Hallasan&display=swap">
-<link rel="stylesheet" href="jury/jury.css?v=r19">
+<link rel="stylesheet" href="jury/jury.css?v=r20">
 <style>
 /* v01 look: paper + slate, ink outlines, chaptered story UI (after makemepulse "Nomadic Tribe") */
 :root{--paper:#EFE6D2;--paper2:#F6EFE0;--slate:#5B3F28;--slate2:#47301E;--ink:#3B2A1E;--teal:#4F7D55;--mint:#A9BD88;--rose:#9B3426;--sky:#E4D0AE;--blue:#3E5672;--line:var(--ink);
- --head:'Rubik','Arial Black',Arial,sans-serif;--body:'Nunito Sans','Segoe UI',Arial,sans-serif}
+ --head:'Rubik','Arial Black',Arial,sans-serif;--body:'Nunito Sans','Segoe UI',Arial,sans-serif;
+ /* one radius and one face for every panel that floats over the garden */
+ --r:1.15vh;--ui:'JejuHallasan','Jeju Hallasan','Rubik',sans-serif;
+ --glass:linear-gradient(158deg,rgba(246,239,224,.66),rgba(223,213,191,.40));
+ --glassline:rgba(59,42,30,.58)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);overflow:hidden;color:var(--ink);font-family:var(--body)}
 body{display:grid;place-items:center;-webkit-user-select:none;user-select:none}
@@ -51,7 +55,13 @@ body.walking #soundBtn{pointer-events:auto}
 /* narration box, bottom centre, laid over the art like a caption */
 .note{position:absolute;left:calc(var(--u)*290);top:calc(var(--u)*902);width:calc(var(--u)*860);min-height:calc(var(--u)*78);padding:calc(var(--u)*18) calc(var(--u)*36);margin:0;
  background:var(--paper2);border:calc(var(--u)*1.6) solid var(--ink);box-shadow:0 calc(var(--u)*6) calc(var(--u)*14) rgba(43,43,51,.12);
- font:400 calc(var(--u)*19)/1.45 var(--body);color:var(--ink);text-align:center;white-space:pre-line;display:flex;align-items:center;justify-content:center}
+ font:400 calc(var(--u)*19)/1.45 var(--body);color:var(--ink);text-align:center;white-space:pre-line;display:flex;align-items:center;justify-content:center;
+ transition:opacity .9s ease,transform .9s ease}
+/* in the garden it is a pane of glass, and it comes and goes */
+body.walking .note{background:var(--glass);backdrop-filter:blur(calc(var(--u)*9)) saturate(1.15);-webkit-backdrop-filter:blur(calc(var(--u)*9)) saturate(1.15);
+ border:1px solid var(--glassline);border-radius:var(--r);box-shadow:0 calc(var(--u)*8) calc(var(--u)*20) rgba(43,43,51,.10);
+ font:400 calc(var(--u)*21)/1.5 var(--ui)}
+.note.away{opacity:0;transform:translateY(calc(var(--u)*14));pointer-events:none}
 /* slate buttons with cut corners and an inner hairline */
 .btn{position:absolute;height:calc(var(--u)*48);padding:0 calc(var(--u)*30);border:0;background:var(--slate);color:var(--paper2);cursor:pointer;
  font:800 calc(var(--u)*15)/1 var(--head);letter-spacing:.14em;text-transform:uppercase;
@@ -131,6 +141,15 @@ your plant‑making journey?</p></div></div>
 <button class="round on" id="soundBtn" aria-label="Turn the sound off" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v6M10 6v12M14 9v6M18 11v2"/></svg><span class="lbl">Sound</span></button>
 </div>
 <div class="grain" aria-hidden="true"></div>
+<!-- the outline of a speech bubble, drawn as if by hand and never quite still -->
+<svg class="inkdefs" aria-hidden="true" width="0" height="0" style="position:absolute">
+ <filter id="inkwobble" x="-14%" y="-20%" width="128%" height="140%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.021" numOctaves="2" seed="7" result="n">
+   <animate attributeName="baseFrequency" dur="11s" values="0.019;0.026;0.021;0.024;0.019" repeatCount="indefinite"/>
+  </feTurbulence>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+</svg>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE||document.write('<script src="lib/three.min.js"><\/script>')</script>   <!-- offline fallback: the same r128 -->
@@ -148,6 +167,7 @@ your plant‑making journey?</p></div></div>
 <script defer src="scenes/09_planting.js?v=r18"></script>
 <script defer src="scenes/10_garden_render_loop.js?v=r18"></script>
 <script defer src="scenes/11_library_plants.js?v=r18"></script>
+<script defer src="scenes/95_hints.js?v=r19"></script>
 <script src="jury/judges.js?v=r19"></script>
 <script defer src="scenes/96_real_scores.js?v=r19"></script>
 <script defer src="scenes/12_garden_judges.js?v=r19"></script>
@@ -159,6 +179,6 @@ your plant‑making journey?</p></div></div>
 <script src="jury/voice/lines.js?v=r18"></script>
 <script src="jury/spaces.js?v=r18"></script>
 <script src="jury/jury.js?v=r19"></script>
-<script src="jury/judges3d.js?v=r19"></script>   <!-- the four judges as live 3D figures on the judges' page -->
+<script src="jury/judges3d.js?v=r20"></script>   <!-- the four judges as live 3D figures on the judges' page -->
 </body>
 </html>
