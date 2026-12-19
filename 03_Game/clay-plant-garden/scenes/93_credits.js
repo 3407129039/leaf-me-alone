@@ -15,7 +15,7 @@ const C = [
 
 const st = document.createElement('style');
 st.textContent = `
-#credBtn{position:fixed;left:calc(var(--u)*44);top:calc(var(--u)*44);z-index:70;
+#credBtn{position:fixed;left:calc(var(--u)*44 + env(safe-area-inset-left));top:calc(var(--u)*44 + env(safe-area-inset-top));z-index:70;
  width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:50%;cursor:pointer;
  border:1px solid var(--glassline);background:var(--glass);color:var(--ink);
  backdrop-filter:blur(calc(var(--u)*8)) saturate(1.1);-webkit-backdrop-filter:blur(calc(var(--u)*8)) saturate(1.1);
